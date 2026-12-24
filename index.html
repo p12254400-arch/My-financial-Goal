@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10233f">
+  <meta name="description" content="My Financial Goal — จัดการเป้าหมายการเงินแบบเติมเต็มทีละกอง">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Goal">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>My Financial Goal</title>
+  <style>
+    :root{--navy:#10233f;--navy2:#1b385d;--ink:#182235;--muted:#6e7b8e;--line:#e6ebf2;--bg:#f4f7fb;--card:#fff;--green:#1b9a68;--greenbg:#e8f7f0;--blue:#3778d6;--amber:#d58b25;--red:#c64b4b;--shadow:0 8px 28px rgba(24,42,69,.07);--radius:20px}
+    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",Tahoma,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+    button,input{font:inherit}button{cursor:pointer}.hero{color:#fff;padding:calc(24px + env(safe-area-inset-top)) 20px 28px;background:radial-gradient(circle at 92% 0%,rgba(89,153,221,.36),transparent 38%),linear-gradient(135deg,var(--navy),var(--navy2));border-radius:0 0 28px 28px}.hero-inner,main{width:min(760px,100%);margin:0 auto}.eyebrow{font-size:11px;letter-spacing:.18em;opacity:.72;font-weight:800}h1{font-size:clamp(26px,7vw,34px);line-height:1.15;margin:6px 0 5px;letter-spacing:-.03em}.hero-sub{color:rgba(255,255,255,.76);font-size:13px;margin:0}.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.hero-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 14px;backdrop-filter:blur(8px)}.hero-stat span{display:block;color:rgba(255,255,255,.72);font-size:11px}.hero-stat strong{display:block;color:white;font-size:clamp(19px,5vw,24px);font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+    main{padding:18px 15px 0}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:22px 2px 12px}.section-head h2{margin:0;font-size:18px;letter-spacing:-.02em}.section-head p{margin:2px 0 0;color:var(--muted);font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.overview{padding:17px}.overview-top{display:flex;justify-content:space-between;align-items:start;gap:10px}.kicker{color:var(--muted);font-size:11px;font-weight:700}.big-number{font-size:28px;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:2px}.small-number{color:var(--muted);font-size:12px;text-align:right}.progress{width:100%;background:#edf1f6;height:10px;border-radius:99px;overflow:hidden;margin:13px 0 9px}.progress>div{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#2aa879,#62c79e);transition:width .25s ease}.overview-foot{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.active-card{padding:16px;border:1px solid #cfe6dc;background:linear-gradient(130deg,#fff,#f2fbf7)}.active-label{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.05em}.active-title{font-size:18px;font-weight:800;margin:4px 0 0;overflow-wrap:anywhere}.active-note{color:var(--muted);font-size:12px;margin:3px 0 12px}.goal-numbers{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:13px}.goal-current{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}.goal-target{font-size:11px;color:var(--muted);text-align:right}.deposit-row{display:grid;grid-template-columns:1fr auto;gap:8px}.field-label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin:12px 0 5px}input[type=number],input[type=text]{width:100%;min-width:0;border:1px solid #dce3ec;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}input:focus{border-color:#6da4e8;box-shadow:0 0 0 3px rgba(55,120,214,.12)}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;font-size:13px;background:var(--navy);color:#fff;white-space:nowrap}.btn:active{transform:scale(.98)}.btn-green{background:var(--green)}.btn-light{color:var(--navy);background:#edf3fa}.btn-ghost{color:var(--muted);background:transparent;padding:7px 8px}.btn-danger{color:var(--red);background:#fff0f0}.hint{color:var(--muted);font-size:11px;margin:9px 1px 0;line-height:1.55}.goals{display:grid;gap:11px}.goal{padding:15px}.goal.done{border-color:#cfe6dc}.goal-header{display:flex;align-items:start;gap:10px}.goal-icon{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#edf3fa;font-size:20px}.goal-main{min-width:0;flex:1}.order-controls{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}.order-btn{width:32px;height:29px;border:1px solid #dce5ef;border-radius:9px;background:#f5f8fc;color:var(--navy);font-weight:900;font-size:15px;line-height:1}.order-btn:disabled{opacity:.28;cursor:not-allowed}.goal-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:14px;font-weight:800;overflow-wrap:anywhere}.goal-sub{font-size:11px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}.pill{font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;background:#eff2f6;color:#667286}.pill.active,.pill.done{color:#13744d;background:var(--greenbg)}.goal .progress{height:8px;margin:8px 0 7px}.goal .progress>div{background:linear-gradient(90deg,#397ad7,#77a9ed)}.goal.done .progress>div{background:linear-gradient(90deg,#24966a,#6bc89c)}details{border-top:1px solid var(--line);margin-top:11px;padding-top:9px}summary{list-style:none;cursor:pointer;color:var(--muted);font-size:11px;font-weight:700}summary::-webkit-details-marker{display:none}summary:after{content:"＋";float:right;font-size:15px;line-height:1}details[open] summary:after{content:"−"}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.edit-grid .full{grid-column:1/-1}.edit-grid label,.setting-field label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px}.edit-grid input,.setting-field input{padding:10px;font-size:13px}.edit-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.edit-actions .btn{flex:1}.done-action{margin-top:10px;width:100%}.settings{padding:16px}.setting-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.setting-field{min-width:0}.setting-field.full{grid-column:1/-1}.calc-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 13px;border-radius:14px;background:#f5f8fc;margin-top:12px;font-size:12px}.calc-row strong{font-size:15px;font-variant-numeric:tabular-nums}.calc-row.negative{background:#fff2f2;color:var(--red)}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.tools .btn{flex:1}.timeline{padding:15px 16px}.timeline-row{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}.timeline-row:last-child{border-bottom:0}.timeline-dot{width:25px;height:25px;border-radius:50%;flex:0 0 25px;display:grid;place-items:center;color:var(--blue);background:#edf3fc;font-size:11px;font-weight:800}.timeline-title{font-size:12px;font-weight:800}.timeline-desc{font-size:11px;color:var(--muted)}.note{background:#fff8e8;border:1px solid #f4e4bc;border-radius:14px;padding:12px 13px;color:#755820;font-size:11px;line-height:1.65;margin-top:12px}.activity{padding:14px 16px}.activity-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}.activity-row:last-child{border-bottom:0}.activity-row strong{display:block;font-size:12px}.empty{color:var(--muted);font-size:12px;padding:8px 0}.footer{text-align:center;padding:24px 14px 5px;color:#8a96a7;font-size:10px}.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#172940;color:#fff;padding:11px 16px;border-radius:99px;font-size:12px;box-shadow:0 8px 25px rgba(0,0,0,.2);transition:.22s;z-index:20;max-width:calc(100vw - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.add-goal{padding:15px}.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.add-grid .full{grid-column:1/-1}.small-muted{font-size:10px;color:var(--muted)}
+
+    .expense-card{padding:16px}.expense-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.expense-form-grid .full{grid-column:1/-1}.expense-form-grid label,.expense-month-controls label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px}.expense-form-grid input,.expense-form-grid select,.expense-month-controls input{width:100%;min-width:0;border:1px solid #dce3ec;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none}.expense-form-grid input:focus,.expense-form-grid select:focus,.expense-month-controls input:focus{border-color:#6da4e8;box-shadow:0 0 0 3px rgba(55,120,214,.12)}.expense-submit{width:100%;margin-top:11px}.expense-month-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.expense-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.expense-metric{background:#f5f8fc;border-radius:14px;padding:11px 12px;min-width:0}.expense-metric span{display:block;color:var(--muted);font-size:10px}.expense-metric strong{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:3px;overflow-wrap:anywhere}.expense-metric.good strong{color:var(--green)}.expense-metric.bad strong{color:var(--red)}.expense-breakdown{margin-top:14px}.expense-breakdown h3,.expense-list-wrap h3{margin:0 0 7px;font-size:12px}.category-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}.category-row:last-child{border-bottom:0}.expense-list-wrap{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}.expense-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.expense-row:last-child{border-bottom:0}.expense-row-main{min-width:0;flex:1}.expense-row-title{font-size:12px;font-weight:800;overflow-wrap:anywhere}.expense-row-sub{font-size:10px;color:var(--muted);margin-top:2px}.expense-row-amount{font-size:12px;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}.expense-delete{border:0;background:#fff0f0;color:var(--red);border-radius:9px;padding:6px 8px;font-size:10px;font-weight:800;flex:0 0 auto}.expense-actions{display:grid;gap:8px;margin-top:12px}.expense-transfer-note{font-size:10px;color:var(--muted);line-height:1.55;margin-top:8px}.expense-list-heading{display:flex;justify-content:space-between;gap:8px;align-items:center}.expense-list-heading span{font-size:10px;color:var(--muted)}
+
+    .feature-card{padding:16px}.feature-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feature-form .full{grid-column:1/-1}.feature-form label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px}.feature-form input,.feature-form select{width:100%;min-width:0;border:1px solid #dce3ec;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none}.feature-form input:focus,.feature-form select:focus{border-color:#6da4e8;box-shadow:0 0 0 3px rgba(55,120,214,.12)}.feature-submit{width:100%;margin-top:11px}.recurring-list{display:grid;gap:9px;margin-top:13px}.recurring-item{border:1px solid var(--line);border-radius:14px;padding:12px}.recurring-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.recurring-name{font-size:13px;font-weight:800}.recurring-meta{color:var(--muted);font-size:10px;margin-top:2px}.recurring-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.recurring-edit label{font-size:10px;color:var(--muted);display:block;margin-bottom:4px}.recurring-edit input,.recurring-edit select{width:100%;min-width:0;border:1px solid #dce3ec;border-radius:9px;padding:8px;font:inherit;font-size:12px;background:white}.recurring-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.recurring-actions .btn{flex:1}.status-paid{color:#13744d;background:var(--greenbg)}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.review-stat{background:#f5f8fc;border-radius:14px;padding:11px}.review-stat span{display:block;font-size:10px;color:var(--muted)}.review-stat strong{display:block;margin-top:3px;font-size:16px;font-variant-numeric:tabular-nums}.review-stat.good strong{color:var(--green)}.review-stat.bad strong{color:var(--red)}.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.review-actions .btn{flex:1}.debt-card{padding:16px}.debt-hero{background:linear-gradient(135deg,#f2f7ff,#f7faff);border:1px solid #dce8f8;border-radius:16px;padding:14px}.debt-hero span{display:block;color:var(--muted);font-size:11px}.debt-hero strong{display:block;font-size:27px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--navy)}.debt-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.debt-metric{background:#f5f8fc;border-radius:13px;padding:10px}.debt-metric span{display:block;font-size:10px;color:var(--muted)}.debt-metric strong{display:block;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums}.debt-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.debt-form .full{grid-column:1/-1}.debt-form label{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px}.debt-form input{width:100%;min-width:0;border:1px solid #dce3ec;border-radius:10px;padding:10px;background:#fff;font:inherit;font-size:13px}.debt-table-wrap{overflow-x:auto;margin-top:12px}.debt-table{width:100%;border-collapse:collapse;font-size:10px;white-space:nowrap}.debt-table th,.debt-table td{padding:8px 7px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.debt-table th:first-child,.debt-table td:first-child{text-align:left}.debt-table th{color:var(--muted);font-weight:700;background:#f7f9fc}.debt-table tfoot td{font-weight:800}.reminder-card{padding:16px}.reminder-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reminder-grid label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px}.reminder-grid input{width:100%;border:1px solid #dce3ec;border-radius:11px;padding:10px;font:inherit}.reminder-banner{display:none;margin:14px 15px 0;padding:12px 14px;border-radius:14px;background:#fff8e8;border:1px solid #f0dfb6;color:#74551d;font-size:12px}.reminder-banner.show{display:block}.reminder-banner strong{display:block;margin-bottom:2px}.status-line{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:10px;margin-top:8px}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+
+    @media(min-width:620px){main{padding-left:22px;padding-right:22px}.hero{padding-left:25px;padding-right:25px}.hero-grid{grid-template-columns:repeat(4,1fr)}}
+  .folded{display:none!important}.fold{padding:4px 13px;font-size:16px;flex:0 0 auto}.archive-page{position:fixed;inset:0;z-index:15;overflow-y:auto;background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 15px calc(28px + env(safe-area-inset-bottom))}.archive-inner{width:min(760px,100%);margin:0 auto}
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="hero-inner">
+    <div class="eyebrow">YOUR MONEY • YOUR CHOICES</div><h1>MY FINANCIAL GOAL</h1><p class="hero-sub">เติมทีละกอง ให้ทุกเป้าหมายสำเร็จทีละขั้น ✨</p>
+    <div class="hero-grid">
+      <div class="hero-stat"><span>เงินเก็บในเป้าหมาย</span><strong id="heroSaved">฿0</strong></div>
+      <div class="hero-stat"><span>เป้าหมายรวม</span><strong id="heroTarget">฿0</strong></div>
+      <div class="hero-stat"><span>ยังต้องเก็บอีก</span><strong id="heroRemaining">฿0</strong></div>
+      <div class="hero-stat"><span>คาดว่าใช้เวลา</span><strong id="heroEta">25 เดือน</strong></div>
+    </div>
+  </div></header>
+  <div id="reminderBanner" class="reminder-banner" role="status"></div>
+  <main>
+    <div class="note" id="backupNote" hidden style="margin:0 0 6px"><span id="backupText"></span> <button type="button" class="btn" id="backupNow" style="margin-top:8px">สำรองข้อมูลตอนนี้</button></div>
+    <div class="section-head"><div><h2>ภาพรวมเป้าหมาย</h2><p>ทุกบาทที่เก็บ คืออีกก้าวสู่อิสระจาก OT</p></div></div>
+    <section class="card overview"><div class="overview-top"><div><div class="kicker">ความคืบหน้ารวมทุกกอง</div><div class="big-number" id="overallPercent">8%</div></div><div class="small-number"><div>สะสมแล้ว</div><strong id="overviewSaved">฿0</strong><div id="overviewTarget">จาก ฿0</div></div></div><div class="progress"><div id="overallBar"></div></div><div class="overview-foot"><span id="overviewLeft">เหลืออีก ฿0</span><span id="overviewRate">แผนเดือนละ ฿0</span></div></section>
+
+    <div class="section-head"><div><h2>กองที่กำลังเติม</h2><p>เติมกองแรกที่ยังไม่เต็ม แล้วระบบจะต่อกองถัดไปให้</p></div></div>
+    <section class="card active-card" id="activeCard"></section>
+
+    <div class="section-head"><div><h2>My Goals</h2><p>เปลี่ยนชื่อ เปลี่ยนยอดเป้าหมาย และแก้ยอดสะสมได้ตลอด</p></div></div>
+    <section class="goals" id="goalsList" aria-live="polite"></section>
+
+    <div class="section-head"><div><h2>เพิ่มกองเป้าหมาย</h2><p>อยากเก็บซื้ออย่างอื่น เพิ่มกองใหม่ได้เลย</p></div></div>
+    <section class="card add-goal">
+      <div class="add-grid">
+        <div class="full"><label class="field-label" for="newGoalName">ชื่อกองทุน / เป้าหมาย</label><input id="newGoalName" type="text" maxlength="50" placeholder="เช่น กล้อง, โทรศัพท์, ทริปยุโรป"></div>
+        <div><label class="field-label" for="newGoalTarget">ยอดเป้าหมาย (บาท)</label><input id="newGoalTarget" type="number" min="1" step="1000" inputmode="numeric" placeholder="เช่น 50000"></div>
+        <div><label class="field-label" for="newGoalIcon">ไอคอน (emoji)</label><input id="newGoalIcon" type="text" maxlength="4" value="🎯"></div>
+      </div>
+      <button class="btn btn-light" style="width:100%;margin-top:10px" id="addGoalBtn">＋ เพิ่มกองนี้</button>
+      <p class="hint">กองใหม่จะถูกเพิ่มไว้ท้ายคิว และจะเริ่มเติมเมื่อกองก่อนหน้าเต็มแล้ว</p>
+    </section>
+
+    <div class="section-head"><div><h2>แผนการเงินรายเดือน</h2><p>แก้ตัวเลขได้ตามรายได้และค่าใช้จ่ายจริงในแต่ละเดือน</p></div></div>
+    <section class="card settings">
+      <div class="setting-grid">
+        <div class="setting-field"><label for="salaryInput">เงินเดือน (บาท)</label><input type="number" id="salaryInput" min="0" step="500" inputmode="numeric"></div>
+        <div class="setting-field"><label for="otInput">OT เดือนนี้ (บาท)</label><input type="number" id="otInput" min="0" step="500" inputmode="numeric"></div>
+          <div class="setting-field"><label for="ptsInput">พ.ต.ส. ต่อเดือน (บาท)</label><input id="ptsInput" type="number" inputmode="decimal" min="0" step="100"></div>
+          <div class="setting-field"><label for="p4pInput">P4P ต่อเดือน (บาท)</label><input id="p4pInput" type="number" inputmode="decimal" min="0" step="100"></div>
+        <div class="setting-field"><label for="gpfInput">อัตราหัก กบข. (%)</label><input type="number" id="gpfInput" min="0" max="100" step="0.1" inputmode="decimal"></div>
+        <div class="setting-field"><label for="debtInput">ค่างวดหนี้ (บาท)</label><input type="number" id="debtInput" min="0" step="100" inputmode="numeric"></div>
+        <div class="setting-field"><label for="expenseInput">ค่าใช้จ่ายทั่วไป (บาท)</label><input type="number" id="expenseInput" min="0" step="500" inputmode="numeric"></div>
+        <div class="setting-field full"><label for="monthlySave">ตั้งเป้าออมเดือนนี้ (บาท) · เปลี่ยนได้ทุกเดือน</label><input type="number" id="monthlySave" min="0" step="100" inputmode="numeric"></div>
+      </div>
+      <div class="calc-row"><span>เงินหัก กบข. จากเงินเดือน</span><strong id="gpfValue">฿0</strong></div>
+      <div class="calc-row" id="monthlyBalance"><span>เงินเหลือหลังหัก กบข. หนี้ และค่าใช้จ่าย</span><strong id="surplusValue">฿0</strong></div>
+      <p class="hint" id="savingHint">ระบบคำนวณเงินเหลือหลังหัก กบข. หนี้ และค่าใช้จ่ายให้โดยอัตโนมัติ ยอดออมต่อเดือนเป็นเพียงแผนที่แก้ได้ ไม่ได้บังคับว่าต้องออมเท่านี้ทุกเดือน</p>
+      <div class="tools"><button class="btn btn-light" id="exportBtn">สำรองข้อมูล</button><button class="btn btn-light" id="importBtn">นำเข้าข้อมูล</button><button class="btn btn-ghost" id="resetBtn">รีเซ็ตแผน</button><input type="file" id="importFile" accept="application/json" hidden></div>
+    </section>
+
+    <div class="section-head"><div><h2>บันทึกรายจ่ายรายวัน</h2><p>กรอกตอนเย็นได้ทุกวัน ยอดรวมจะอัปเดตอัตโนมัติ</p></div></div>
+    <section class="card expense-card">
+      <div class="expense-form-grid">
+        <div><label for="expenseDate">วันที่จ่าย</label><input type="date" id="expenseDate"></div>
+        <div><label for="expenseCategory">หมวดรายจ่าย</label><select id="expenseCategory"><option value="food">อาหาร / เครื่องดื่ม</option><option value="fuel">น้ำมัน / เดินทางประจำวัน</option><option value="father">ให้พ่อ</option><option value="shopping">Skincare / ช้อปปิ้ง</option><option value="bills">โทรศัพท์ / น้ำ / ไฟ</option><option value="trip">ทริปต่างประเทศ (แยกกองเที่ยว)</option><option value="other">อื่น ๆ</option></select></div>
+        <div><label for="expenseAmount">จำนวนเงิน (บาท)</label><input type="number" id="expenseAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="เช่น 120"></div>
+        <div class="full"><label for="expenseNote">รายละเอียด (ไม่บังคับ)</label><input type="text" id="expenseNote" maxlength="90" placeholder="เช่น ข้าวกลางวัน, เติมน้ำมัน, ซื้อครีมกันแดด"></div>
+      </div>
+      <button class="btn btn-green expense-submit" id="addExpenseBtn">＋ บันทึกรายจ่าย</button>
+      <p class="hint">บันทึกได้หลายรายการต่อวัน และลบรายการที่กรอกผิดได้ ค่าใช้จ่ายทริปจะถูกรวมในยอดใช้จ่ายทั้งหมด แต่แยกจากงบใช้ชีวิตประจำเดือน</p>
+      <div class="expense-month-controls">
+        <div><label for="expenseMonth">ดูสรุปเดือน</label><input type="month" id="expenseMonth"></div>
+        <div><label for="expenseBudgetInput">งบรายจ่ายทั่วไปของเดือน (บาท)</label><input type="number" id="expenseBudgetInput" min="0" step="100" inputmode="numeric"></div>
+      </div>
+      <div class="expense-metrics">
+        <div class="expense-metric"><span>รายจ่ายทั้งหมดในเดือน</span><strong id="expenseTotal">฿0</strong></div>
+        <div class="expense-metric"><span>ใช้จ่ายวันนี้ (เดือนปัจจุบัน)</span><strong id="expenseToday">฿0</strong></div>
+        <div class="expense-metric"><span>รายจ่ายทั่วไป (เทียบงบ)</span><strong id="expenseRegular">฿0</strong></div>
+        <div class="expense-metric"><span>จำนวนรายการ</span><strong id="expenseCount">0 รายการ</strong></div>
+      </div>
+      <div class="calc-row" id="expenseBudgetStatus"><span>งบเหลือจากรายจ่ายทั่วไป</span><strong id="expenseBudgetRemaining">฿0</strong></div>
+      <div class="expense-actions"><button class="btn btn-light" id="transferExpenseSavingsBtn">นำงบที่เหลือไปเติมกองทุน</button></div>
+      <p class="expense-transfer-note" id="expenseTransferNote">ยอดงบเหลือคำนวณจากรายการที่บันทึกไว้ แนะนำให้โอนเข้ากองทุนเมื่อสิ้นเดือนและลงรายจ่ายครบแล้ว ระบบจะหักยอดที่เคยโอนออกจากยอดที่โอนได้ เพื่อป้องกันการโอนซ้ำ</p>
+      <div class="expense-breakdown"><h3>สรุปตามหมวด</h3><div id="expenseBreakdown" class="empty">ยังไม่มีรายการในเดือนนี้</div></div>
+      <div class="expense-list-wrap"><div class="expense-list-heading"><h3>รายการรายจ่าย</h3><span id="expenseListCount">0 รายการ</span></div><div id="expenseList" class="empty">ยังไม่มีรายการในเดือนนี้</div></div>
+    </section>
+
+
+    <div class="section-head"><div><h2>รายจ่ายประจำ</h2><p>ตั้งบิลที่จ่ายซ้ำทุกเดือน แล้วกดบันทึกเมื่อจ่ายจริง</p></div></div>
+    <section class="card feature-card">
+      <div class="feature-form">
+        <div class="full"><label for="recurringName">ชื่อรายการ</label><input id="recurringName" type="text" maxlength="60" placeholder="เช่น ค่าโทรศัพท์, ค่าอินเทอร์เน็ต"></div>
+        <div><label for="recurringAmount">จำนวนเงิน (บาท)</label><input id="recurringAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="เช่น 599"></div>
+        <div><label for="recurringDueDay">วันที่ครบกำหนด</label><input id="recurringDueDay" type="number" min="1" max="31" value="5" inputmode="numeric"></div>
+        <div class="full"><label for="recurringCategory">หมวดรายจ่าย</label><select id="recurringCategory"><option value="bills">โทรศัพท์ / น้ำ / ไฟ / บิล</option><option value="food">อาหาร</option><option value="fuel">เดินทาง</option><option value="father">ให้พ่อ</option><option value="shopping">ของใช้ / Skincare</option><option value="other">อื่น ๆ</option></select></div>
+      </div>
+      <button class="btn btn-light feature-submit" id="addRecurringBtn">＋ เพิ่มรายการประจำ</button>
+      <p class="hint">รายการจะยังไม่ถูกนับเป็นรายจ่ายจนกว่าจะกด “จ่ายแล้ว + บันทึก” ในเดือนนั้น เพื่อไม่ให้นับซ้ำกับยอดที่ยังไม่ได้จ่าย</p>
+      <div id="recurringList" class="recurring-list"><div class="empty">ยังไม่มีรายการประจำ ตั้งค่าบิลที่จ่ายซ้ำได้ด้านบน</div></div>
+    </section>
+
+    <div class="section-head"><div><h2>สรุปและปิดบัญชีรายเดือน</h2><p>ดูว่างบเหลือเท่าไหร่ และเทียบกับเดือนก่อน</p></div></div>
+    <section class="card feature-card" id="monthlyReviewCard">
+      <div class="review-grid">
+        <div class="review-stat"><span>รายจ่ายทั่วไป / งบ</span><strong id="reviewRegular">฿0 / ฿0</strong></div>
+        <div class="review-stat"><span>งบคงเหลือ</span><strong id="reviewRemaining">฿0</strong></div>
+        <div class="review-stat"><span>รวมทุกหมวด (รวมทริป)</span><strong id="reviewAll">฿0</strong></div>
+        <div class="review-stat"><span>เทียบเดือนก่อน</span><strong id="reviewCompare">—</strong></div>
+      </div>
+      <div class="calc-row"><span id="reviewStatusLabel">สถานะเดือน</span><strong id="reviewStatus">ยังไม่ปิดบัญชี</strong></div>
+      <p class="hint" id="reviewHint">ยอดเงินที่ประหยัดได้จะคำนวณจากงบรายจ่ายทั่วไป ไม่รวมงบทริป</p>
+      <div class="review-actions"><button class="btn btn-light" id="closeMonthBtn">ปิดบัญชีเดือนนี้</button><button class="btn btn-ghost" id="reopenMonthBtn" hidden>เปิดบัญชีอีกครั้ง</button></div>
+    </section>
+
+    <div class="section-head"><div><h2>Debt Freedom Tracker</h2><p>ติดตามยอดหนี้จริง เงินต้น ดอกเบี้ย และเวลาที่คาดว่าจะปิดหนี้</p></div></div>
+    <section class="card debt-card">
+      <div class="debt-hero"><span>ยอดหนี้คงเหลือล่าสุด</span><strong id="debtBalanceDisplay">฿0.00</strong><div class="progress"><div id="debtProgressBar"></div></div><div class="overview-foot"><span id="debtPaidDown">ลดเงินต้นแล้ว ฿0.00</span><span id="debtPaidPercent">0.0%</span></div></div>
+      <div class="debt-metrics">
+        <div class="debt-metric"><span>จ่ายเงินต้นสะสม</span><strong id="debtPrincipalTotal">฿0.00</strong></div>
+        <div class="debt-metric"><span>จ่ายดอกเบี้ยสะสม</span><strong id="debtInterestTotal">฿0.00</strong></div>
+        <div class="debt-metric"><span>ยอดชำระสะสม</span><strong id="debtPaidTotal">฿0.00</strong></div>
+        <div class="debt-metric"><span>คาดว่าเหลืออีก</span><strong id="debtEta">—</strong></div>
+      </div>
+      <details>
+        <summary>แก้ไขยอดหนี้ / ค่างวดตามข้อมูลธนาคาร</summary>
+        <div class="debt-form">
+          <div><label for="debtOriginalInput">ยอดหนี้เริ่มต้น (บาท)</label><input id="debtOriginalInput" type="number" min="0" step="0.01"></div>
+          <div><label for="debtBalanceInput">ยอดคงเหลือล่าสุด (บาท)</label><input id="debtBalanceInput" type="number" min="0" step="0.01"></div>
+          <div class="full"><label for="debtPaymentPlanInput">ค่างวดต่อเดือน (บาท)</label><input id="debtPaymentPlanInput" type="number" min="0" step="0.01"></div>
+        </div>
+        <button class="btn btn-light feature-submit" id="updateDebtBtn">บันทึกยอดหนี้และค่างวด</button>
+      </details>
+      <div class="section-head" style="margin:18px 0 8px"><div><h2 style="font-size:14px">บันทึกงวดที่ชำระแล้ว</h2><p>ใส่ตัวเลขเงินต้นและดอกเบี้ยจากรายการธนาคาร</p></div></div>
+      <div class="debt-form">
+        <div><label for="debtRecordDate">วันที่ชำระ</label><input id="debtRecordDate" type="date"></div>
+        <div><label for="debtRecordAmount">ยอดชำระรวม</label><input id="debtRecordAmount" type="number" min="0.01" step="0.01"></div>
+        <div><label for="debtRecordPrincipal">ตัดเงินต้น</label><input id="debtRecordPrincipal" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div><label for="debtRecordInterest">ดอกเบี้ย</label><input id="debtRecordInterest" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <button class="btn btn-green feature-submit" id="addDebtPaymentBtn">＋ บันทึกงวดชำระจริง</button>
+      <p class="hint">กรอกวันที่ชำระจริงด้วย เพราะจำนวนวันถึงวันตัดรอบและวันที่เงินเดือนเข้าอาจทำให้ดอกเบี้ยแต่ละงวดต่างกัน ตรวจสอบให้ยอดชำระ = เงินต้น + ดอกเบี้ยก่อนบันทึก</p>
+      <div class="debt-table-wrap"><table class="debt-table"><thead><tr><th>งวด</th><th>ยอดชำระ</th><th>เงินต้น</th><th>ดอกเบี้ย</th><th>หนี้คงเหลือ*</th></tr></thead><tbody id="debtPaymentHistory"></tbody><tfoot><tr><td>รวม</td><td id="debtTablePaid">฿0</td><td id="debtTablePrincipal">฿0</td><td id="debtTableInterest">฿0</td><td>—</td></tr></tfoot></table></div>
+      <p class="hint">*ยอดคงเหลือในประวัติคำนวณจากยอดเริ่มต้นและเงินต้นที่บันทึกไว้ ส่วนยอดหนี้ล่าสุดด้านบนแก้ไขตามแอปธนาคารได้โดยตรง</p>
+      <div class="note" id="debtForecastNote">การคาดการณ์ใช้ค่าเฉลี่ยดอกเบี้ยจากงวดจริงและค่างวดที่ตั้งไว้ เป็นเพียงประมาณการ ไม่ใช่ยอดปิดหนี้จากธนาคาร ดอกเบี้ยจริงอาจต่างตามจำนวนวันและวันที่เงินเดือนเข้า</div>
+    </section>
+
+    <div class="section-head"><div><h2>การแจ้งเตือน</h2><p>ตั้งเวลาเตือนจดรายจ่ายและสรุปบัญชี</p></div></div>
+    <section class="card reminder-card">
+      <div class="reminder-grid">
+        <div><label for="dailyReminderTime">เตือนจดรายจ่ายทุกวัน</label><input id="dailyReminderTime" type="time" value="20:30"></div>
+        <div><label for="monthlyReminderTime">เตือนสรุปบัญชีทุกวันที่ 1</label><input id="monthlyReminderTime" type="time" value="20:00"></div>
+      </div>
+      <button class="btn btn-light feature-submit" id="downloadRemindersBtn">เพิ่มการเตือนใน Apple Calendar (.ics)</button>
+      <p class="hint">บน iPhone การเตือนจากเว็บแอปแบบไม่เปิดแอปอาจไม่ทำงานหากไม่มีระบบ Push Server ปุ่มนี้จึงสร้างไฟล์กิจกรรมแบบเกิดซ้ำสำหรับนำเข้า Apple Calendar เพื่อให้ Calendar แจ้งเตือนแม้ปิดแอปแล้ว</p>
+      <div class="status-line"><span class="status-dot"></span><span>เมื่อเปิดแอปหลังเวลาที่ตั้งไว้ ระบบจะแสดงคำเตือนในแอปหากยังไม่ได้บันทึกรายจ่ายวันนี้</span></div>
+    </section>
+
+    <div class="section-head"><div><h2>แผนการเติมเงินโดยประมาณ</h2><p>คำนวณจากยอดเป้าหมายและยอดออมต่อเดือนปัจจุบัน</p></div></div>
+    <section class="card timeline" id="timeline"></section>
+
+    <div class="section-head"><div><h2>ประวัติการเติมเงิน</h2><p>รายการล่าสุดในอุปกรณ์นี้</p></div></div>
+    <section class="card activity" id="historyList"></section>
+    <button type="button" class="btn btn-light done-action" id="archiveOpen">📦 กองที่จัดเก็บ</button>
+    <div class="footer">MY FINANCIAL GOAL · iPhone Edition v5<br>ข้อมูลถูกเก็บไว้ในเบราว์เซอร์ของอุปกรณ์นี้ · ควรสำรองข้อมูลเป็นระยะ</div>
+  </main>
+  <div id="archivePage" class="archive-page" hidden><div class="archive-inner"><button type="button" class="btn" id="archiveClose">← กลับ</button><h2>กองที่จัดเก็บ</h2><div id="archiveList" class="goals"></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const STORAGE_KEY='myFinancialGoal_v5';
+    const LEGACY_KEYS=['myFinancialGoal_v4','myFinancialGoal_v3','myFinancialGoal_v2','myFinancialGoal_v1'];
+    const EXPENSE_CATEGORIES={food:'อาหาร / เครื่องดื่ม',fuel:'น้ำมัน / เดินทางประจำวัน',father:'ให้พ่อ',shopping:'Skincare / ช้อปปิ้ง',bills:'โทรศัพท์ / น้ำ / ไฟ',trip:'ทริปต่างประเทศ (แยกกองเที่ยว)',other:'อื่น ๆ'};
+    const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+    const currentMonthKey=()=>todayKey().slice(0,7);
+    const debtSeedPayments=[];
+    const defaults={monthlySave:0,monthlySalary:0,monthlyOT:0,monthlyPTS:0,monthlyP4P:0,gpfRate:3,debtPayment:0,livingExpense:0,goals:[
+      {id:'emergency',name:'เงินสำรองฉุกเฉิน',icon:'🛟',target:80000,current:0,desc:'กันเงินไว้รองรับเหตุจำเป็น ไม่ใช้ปนกับเงินเที่ยว'},
+      {id:'trip1',name:'เที่ยวต่างประเทศ · ปีที่ 1',icon:'✈️',target:60000,current:0,desc:'งบทริปประจำปี ตั้งเป้า 60,000 บาท'},
+      {id:'trip2',name:'เที่ยวต่างประเทศ · ปีที่ 2',icon:'🌏',target:60000,current:0,desc:'เตรียมเงินสำหรับทริปปีถัดไป'},
+      {id:'computer',name:'ของที่อยากซื้อ',icon:'🖥️',target:30000,current:0,desc:'เปลี่ยนชื่อและยอดเป้าหมายได้ตามสิ่งที่อยากได้'},
+      {id:'transition',name:'กองทุนเปลี่ยนผ่านชีวิต',icon:'🚀',target:30000,current:0,desc:'เงินสำหรับเรียนทักษะ ทดลองงานใหม่ หรือเปลี่ยนสายงาน'}
+    ],history:[],expenses:[],expenseBudgets:{},expenseTransfers:{},expenseMonth:currentMonthKey(),recurringExpenses:[],recurringPayments:{},monthlyReviews:{},reminders:{dailyTime:'20:30',monthlyTime:'20:00'},debt:{openingBalance:0,currentBalance:0,paymentAmount:0,payments:debtSeedPayments}};
+    const clone=x=>JSON.parse(JSON.stringify(x));
+    function validNum(value,fallback=0,min=0){const n=Number(value);return Number.isFinite(n)?Math.max(min,n):fallback}
+    function normalizeGoal(g,i){const base=defaults.goals[i]||{};return {id:String(g?.id||base.id||('goal_'+Date.now()+'_'+i)),name:String(g?.name||base.name||'เป้าหมายใหม่').slice(0,50),icon:String(g?.icon||base.icon||'🎯').slice(0,4),target:validNum(g?.target,base.target||10000,1),current:validNum(g?.current,base.current||0,0),desc:String(g?.desc??base.desc??'').slice(0,120),spends:(Array.isArray(g?.spends)?g.spends:[]).map(x=>({id:String(x?.id||'sp_'+Math.random().toString(36).slice(2)),date:String(x?.date||''),cat:String(x?.cat||'อื่น ๆ').slice(0,30),note:String(x?.note||'').slice(0,80),amount:validNum(x?.amount,0,0)})).filter(x=>x.amount>0)}}
+    function normalizeExpense(e,i){const date=/^\d{4}-\d{2}-\d{2}$/.test(String(e?.date||''))?String(e.date):todayKey();const category=Object.prototype.hasOwnProperty.call(EXPENSE_CATEGORIES,e?.category)?e.category:'other';return {id:String(e?.id||('expense_'+Date.now()+'_'+i)),date,category,note:String(e?.note||'').slice(0,90),amount:validNum(e?.amount,0,0),recurringId:e?.recurringId?String(e.recurringId):''}}
+    function normalizeRecurring(r,i){return {id:String(r?.id||('rec_'+Date.now()+'_'+i)),name:String(r?.name||'บิลประจำ').slice(0,60),amount:validNum(r?.amount,0.01,0.01),category:Object.prototype.hasOwnProperty.call(EXPENSE_CATEGORIES,r?.category)?r.category:'bills',dueDay:Math.min(31,Math.max(1,Math.round(validNum(r?.dueDay,1,1))))}}
+    function normalizeDebt(d){const fallback=clone(defaults.debt);if(!d||typeof d!=='object')return fallback;return {openingBalance:validNum(d.openingBalance,fallback.openingBalance,0),currentBalance:validNum(d.currentBalance,fallback.currentBalance,0),paymentAmount:validNum(d.paymentAmount,fallback.paymentAmount,0),payments:Array.isArray(d.payments)?d.payments.map(x=>({period:/^\d{4}-\d{2}$/.test(String(x?.period||''))?String(x.period):String(x?.date||'').slice(0,7),date:/^\d{4}-\d{2}-\d{2}$/.test(String(x?.date||''))?String(x.date):'',amount:validNum(x?.amount,0,0),principal:validNum(x?.principal,0,0),interest:validNum(x?.interest,0,0)})).filter(x=>x.period&&x.amount>0).sort((a,b)=>(a.date||a.period).localeCompare(b.date||b.period)):fallback.payments}}
+    function normalizeArchived(a){return (Array.isArray(a)?a:[]).map((g,i)=>({...normalizeGoal(g,i),doneAt:String(g?.doneAt||'')}))}
+    function loadState(){
+      try{
+        let raw=localStorage.getItem(STORAGE_KEY);
+        if(!raw){for(const key of LEGACY_KEYS){raw=localStorage.getItem(key);if(raw)break}}
+        if(!raw)return clone(defaults);
+        const p=JSON.parse(raw);if(!p||!Array.isArray(p.goals))return clone(defaults);
+        const d=clone(defaults);
+        for(const k of ['monthlySave','monthlySalary','monthlyOT','monthlyPTS','monthlyP4P','debtPayment','livingExpense'])d[k]=validNum(p[k],d[k],0);
+        d.gpfRate=Math.min(100,validNum(p.gpfRate,3,0));
+        d.goals=p.goals.map((g,i)=>normalizeGoal(g,i));
+        d.history=Array.isArray(p.history)?p.history.slice(0,100):[];
+        d.archived=normalizeArchived(p.archived);
+        d.expenses=Array.isArray(p.expenses)?p.expenses.map(normalizeExpense).filter(e=>e.amount>0):[];
+        d.expenseBudgets={};if(p.expenseBudgets&&typeof p.expenseBudgets==='object'){for(const [month,value] of Object.entries(p.expenseBudgets)){if(/^\d{4}-\d{2}$/.test(month))d.expenseBudgets[month]=validNum(value,d.livingExpense,0)}}
+        d.expenseTransfers={};if(p.expenseTransfers&&typeof p.expenseTransfers==='object'){for(const [month,value] of Object.entries(p.expenseTransfers)){if(/^\d{4}-\d{2}$/.test(month))d.expenseTransfers[month]=validNum(value,0,0)}}
+        d.expenseMonth=/^\d{4}-\d{2}$/.test(String(p.expenseMonth||''))?p.expenseMonth:currentMonthKey();
+        d.recurringExpenses=Array.isArray(p.recurringExpenses)?p.recurringExpenses.map(normalizeRecurring):[];
+        d.recurringPayments=p.recurringPayments&&typeof p.recurringPayments==='object'?p.recurringPayments:{};
+        d.monthlyReviews=p.monthlyReviews&&typeof p.monthlyReviews==='object'?p.monthlyReviews:{};
+        d.reminders={dailyTime:/^\d{2}:\d{2}$/.test(String(p.reminders?.dailyTime||''))?p.reminders.dailyTime:'20:30',monthlyTime:/^\d{2}:\d{2}$/.test(String(p.reminders?.monthlyTime||''))?p.reminders.monthlyTime:'20:00'};
+        d.debt=normalizeDebt(p.debt);
+        if(!p.debt)d.debt.paymentAmount=d.debtPayment;
+        if(d.expenseBudgets[currentMonthKey()]==null)d.expenseBudgets[currentMonthKey()]=d.livingExpense;
+        return d;
+      }catch(_){return clone(defaults)}
+    }
+    let state=loadState();
+    function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+    const money=n=>'฿'+Math.round(n||0).toLocaleString('th-TH');
+    const money2=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const num=n=>Math.round(n||0).toLocaleString('th-TH');
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const totalTarget=()=>state.goals.reduce((s,g)=>s+g.target,0);
+    const totalSaved=()=>state.goals.reduce((s,g)=>s+g.current,0);
+    const remaining=()=>state.goals.reduce((s,g)=>s+Math.max(0,g.target-g.current),0);
+    const activeIndex=()=>state.goals.findIndex(g=>g.current<g.target);
+    const gpfDeduction=()=>state.monthlySalary*state.gpfRate/100;
+    const monthlyIncome=()=>state.monthlySalary+state.monthlyOT+state.monthlyPTS+state.monthlyP4P;
+    const monthlySurplus=()=>monthlyIncome()-gpfDeduction()-state.debtPayment-state.livingExpense;
+    const budgetForMonth=month=>state.expenseBudgets[month]==null?state.livingExpense:state.expenseBudgets[month];
+    const isMonthClosed=month=>!!state.monthlyReviews[month]&&!state.monthlyReviews[month].dirty;
+    const monthExpenses=month=>state.expenses.filter(e=>e.date.slice(0,7)===month);
+    const expenseTotals=month=>{const items=monthExpenses(month);const all=items.reduce((sum,e)=>sum+e.amount,0);const regular=items.filter(e=>e.category!=='trip').reduce((sum,e)=>sum+e.amount,0);const today=items.filter(e=>e.date===todayKey()).reduce((sum,e)=>sum+e.amount,0);return {items,all,regular,today}};
+    const shiftMonth=(month,delta)=>{const [y,m]=month.split('-').map(Number);const d=new Date(y,m-1+delta,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
+    const monthText=month=>{const [y,m]=month.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})};
+    const canCloseMonth=month=>month<currentMonthKey()||(month===currentMonthKey()&&todayKey().slice(8)==String(new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()).padStart(2,'0'));
+    const monthReview=month=>state.monthlyReviews[month]||null;
+    function debtRateEstimate(){let balance=state.debt.openingBalance,totalInterest=0,totalOpening=0;const payments=[...state.debt.payments].sort((a,b)=>(a.date||a.period).localeCompare(b.date||b.period));for(const p of payments){totalOpening+=Math.max(0,balance);totalInterest+=p.interest;balance=Math.max(0,balance-p.principal)}return totalOpening>0?totalInterest/totalOpening:0.0056}
+    function debtForecast(){let balance=state.debt.currentBalance,rate=debtRateEstimate(),months=0,interestFuture=0;const payment=state.debt.paymentAmount;while(balance>0.01&&months<600&&payment>0){const interest=balance*rate;if(payment<=interest) return {months:null,interestFuture,rate};const principal=Math.min(balance,payment-interest);balance-=principal;interestFuture+=interest;months++}return {months:balance<=0.01?months:null,interestFuture,rate}}
+    const monthDueKey=(month,id)=>`${month}:${id}`;
+
+
+    function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2500)}
+    function setInput(id,value){const el=document.getElementById(id);if(el)el.value=value}
+    function renderActive(){
+      const card=document.getElementById('activeCard'),idx=activeIndex();
+      if(idx<0){card.innerHTML='<div class="active-label">ALL GOALS COMPLETED 🎉</div><div class="active-title">ทำครบทุกกองแล้ว!</div><p class="active-note">เยี่ยมมาก เป้าหมายชุดนี้สำเร็จทั้งหมดแล้ว เพิ่มกองใหม่ได้ด้านล่าง</p>';return}
+      const g=state.goals[idx],pct=Math.min(100,g.current/g.target*100);
+      card.innerHTML=`<div class="active-label">NEXT GOAL · เป้าหมายปัจจุบัน</div><div class="active-title">${esc(g.icon)} ${esc(g.name)}</div><p class="active-note">${esc(g.desc||'เติมกองนี้ให้เต็มก่อน แล้วระบบจะไปกองถัดไป')}</p><div class="goal-numbers"><span class="goal-current">${money(g.current)}</span><span class="goal-target">เป้าหมาย ${money(g.target)} · เหลือ ${money(Math.max(0,g.target-g.current))}</span></div><div class="progress"><div style="width:${pct}%"></div></div><label class="field-label" for="depositAmount">ยอดที่จะเติมครั้งนี้ (แก้ได้ทุกเดือน)</label><div class="deposit-row"><input type="number" id="depositAmount" min="1" step="100" inputmode="numeric" value="${state.monthlySave}" aria-label="ยอดที่จะเติมครั้งนี้"><button class="btn btn-green" id="depositBtn">＋ เติมเงิน</button></div><p class="hint">ยอดที่กรอกจะกลายเป็นแผนออมต่อเดือนใหม่ด้วย และระบบจะกระจายเงินไปยังกองถัดไปเมื่อกองนี้เต็ม</p>`;
+      document.getElementById('depositBtn').addEventListener('click',()=>{const amount=Number(document.getElementById('depositAmount').value);if(!Number.isFinite(amount)||amount<=0)return toast('กรุณากรอกจำนวนเงินมากกว่า 0');state.monthlySave=amount;addDeposit(amount)});
+    }
+    const openSpends=new Set();
+    function spendSection(g){
+      const items=g.spends||(g.spends=[]),used=items.reduce((t,x)=>t+x.amount,0),left=g.current-used;
+      const box=document.createElement('details');box.open=openSpends.has(g.id);
+      box.addEventListener('toggle',()=>box.open?openSpends.add(g.id):openSpends.delete(g.id));
+      const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      const sums={};items.forEach(x=>sums[x.cat]=(sums[x.cat]||0)+x.amount);
+      box.innerHTML=`<summary>🧾 ใช้เงินจากกองนี้ · จ่ายแล้ว ${money(used)}</summary>
+        <div class="expense-metrics"><div class="expense-metric"><span>จ่ายไปแล้ว</span><strong>${money(used)}</strong></div><div class="expense-metric ${left<0?'bad':'good'}"><span>${left<0?'จ่ายเกินเงินในกอง':'เงินในกองเหลือ'}</span><strong>${money(Math.abs(left))}</strong></div></div>
+        ${Object.entries(sums).map(([c,v])=>`<div class="category-row"><span>${esc(c)}</span><strong>${money(v)}</strong></div>`).join('')}
+        <div class="feature-form" style="margin-top:12px">
+          <div><label>หมวด<select data-f="cat"><option>ตั๋วเครื่องบิน</option><option>โรงแรม</option><option>เดินทางในทริป</option><option>อาหาร</option><option>ช้อปปิ้ง</option><option>อื่น ๆ</option></select></label></div>
+          <div><label>จำนวนเงิน (บาท)<input data-f="amount" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+          <div><label>วันที่จ่าย<input data-f="date" type="date" value="${today}"></label></div>
+          <div><label>รายละเอียด<input data-f="note" type="text" maxlength="80" placeholder="เช่น ไป-กลับโตเกียว"></label></div>
+        </div>
+        <button type="button" class="btn feature-submit" data-add>บันทึกการจ่าย</button>
+        ${[...items].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="expense-row"><div class="expense-row-main"><div class="expense-row-title">${esc(x.cat)}${x.note?' · '+esc(x.note):''}</div><div class="expense-row-sub">${esc(x.date)}</div></div><span class="expense-row-amount">${money(x.amount)}</span><button type="button" class="expense-delete" data-del="${esc(x.id)}">ลบ</button></div>`).join('')}`;
+      const val=f=>box.querySelector(`[data-f="${f}"]`).value.trim();
+      box.querySelector('[data-add]').addEventListener('click',()=>{
+        const amount=Number(val('amount'));if(!(amount>0)){toast('กรุณาใส่จำนวนเงิน');return}
+        items.push({id:'sp_'+Date.now(),date:val('date')||today,cat:val('cat'),note:val('note'),amount});saveState();render();toast('บันทึกการจ่ายจากกองแล้ว')});
+      box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+        if(!confirm('ลบรายการนี้หรือไม่?'))return;g.spends=items.filter(x=>x.id!==b.dataset.del);saveState();render()}));
+      return box;
+    }
+    const BACKUP_KEY='mfg_lastBackup';
+    function renderBackupNote(){
+      let last=0;try{last=Number(localStorage.getItem(BACKUP_KEY))||0}catch(_){}
+      const days=Math.floor((Date.now()-last)/86400000);
+      const hasData=state.expenses.length||state.history.length||state.monthlySalary||state.debt.currentBalance||(state.archived||[]).length||state.goals.some(g=>g.current>0);
+      document.getElementById('backupNote').hidden=!hasData||(last>0&&days<30);
+      document.getElementById('backupText').textContent=last?`⚠️ ไม่ได้สำรองข้อมูลมา ${days} วันแล้ว`:'⚠️ ยังไม่เคยสำรองข้อมูล (นับตั้งแต่อัพเดทนี้)';
+    }
+    function renderArchive(){
+      const list=state.archived||[];
+      document.getElementById('archiveOpen').textContent=`📦 กองที่จัดเก็บ (${list.length})`;
+      const box=document.getElementById('archiveList');
+      box.innerHTML=list.length?'':'<div class="empty">ยังไม่มีกองที่จัดเก็บ</div>';
+      list.forEach(g=>{
+        const items=g.spends||[],used=items.reduce((t,x)=>t+x.amount,0),d=new Date(g.doneAt);
+        const el=document.createElement('article');el.className='card goal done';
+        el.innerHTML=`<div class="goal-title">${esc(g.icon)} ${esc(g.name)}</div><div class="goal-sub">เสร็จเมื่อ ${Number.isNaN(d.getTime())?'-':d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}</div><div class="goal-numbers"><span class="goal-current">สะสม ${money(g.current)}</span><span class="goal-target">จ่ายไป ${money(used)}</span></div>${items.length?`<details><summary>รายการจ่าย (${items.length})</summary>${items.map(x=>`<div class="category-row"><span>${esc(x.date)} · ${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><strong>${money(x.amount)}</strong></div>`).join('')}</details>`:''}<div class="edit-actions"><button type="button" class="btn btn-light" data-a="back">นำกลับมา</button><button type="button" class="btn btn-danger" data-a="del">ลบถาวร</button></div>`;
+        const drop=()=>{state.archived=state.archived.filter(x=>x!==g)};
+        el.querySelector('[data-a="back"]').addEventListener('click',()=>{const {doneAt,...goal}=g;state.goals.push(goal);drop();saveState();render();toast('นำกองกลับมาแล้ว')});
+        el.querySelector('[data-a="del"]').addEventListener('click',()=>{if(!confirm(`ลบ “${g.name}” ถาวรหรือไม่?`))return;drop();saveState();render()});
+        box.appendChild(el);
+      });
+    }
+    function setupCollapse(){
+      const KEY='mfg_collapsed';let closed=[];try{closed=JSON.parse(localStorage.getItem(KEY))||[]}catch(_){}
+      document.querySelectorAll('main > .section-head').forEach(head=>{
+        const h=head.querySelector('h2'),name=h.textContent.trim(),body=[];
+        for(let n=head.nextElementSibling;n&&!n.matches('.section-head,.footer,#archiveOpen');n=n.nextElementSibling)body.push(n);
+        const btn=document.createElement('button');btn.type='button';btn.className='btn btn-light fold';head.appendChild(btn);
+        const apply=()=>{const off=closed.includes(name);body.forEach(n=>n.classList.toggle('folded',off));btn.textContent=off?'＋':'−';btn.setAttribute('aria-expanded',String(!off))};
+        head.style.cursor='pointer';head.style.alignItems='center';
+        head.addEventListener('click',()=>{closed=closed.includes(name)?closed.filter(x=>x!==name):[...closed,name];try{localStorage.setItem(KEY,JSON.stringify(closed))}catch(_){}apply()});
+        apply();
+      });
+    }
+    function renderGoals(){
+      const list=document.getElementById('goalsList');list.innerHTML='';
+      state.goals.forEach((g,i)=>{
+        const done=g.current>=g.target,active=!done&&i===activeIndex(),pct=Math.min(100,g.current/g.target*100);
+        const article=document.createElement('article');article.className='card goal'+(done?' done':'');
+        const badge=done?'<span class="pill done">เต็มแล้ว ✓</span>':active?'<span class="pill active">กำลังเติม</span>':'<span class="pill">รอคิว</span>';
+        article.innerHTML=`<div class="goal-header"><div class="goal-icon">${esc(g.icon)}</div><div class="goal-main"><div class="goal-title"><span>${esc(g.name)}</span>${badge}</div><div class="goal-sub">${esc(g.desc)}</div></div><div class="order-controls" aria-label="จัดลำดับกองทุน"><button class="order-btn" type="button" data-move-up="${esc(g.id)}" aria-label="เลื่อน ${esc(g.name)} ขึ้น" ${i===0?'disabled':''}>↑</button><button class="order-btn" type="button" data-move-down="${esc(g.id)}" aria-label="เลื่อน ${esc(g.name)} ลง" ${i===state.goals.length-1?'disabled':''}>↓</button></div></div><div class="goal-numbers"><span class="goal-current">${money(g.current)}</span><span class="goal-target">เป้าหมาย ${money(g.target)}</span></div><div class="progress"><div style="width:${pct}%"></div></div><div class="overview-foot"><span>${Math.round(pct)}% สำเร็จ</span><span>${done?(g.current>g.target?'เกินเป้า '+money(g.current-g.target):'เป้าหมายเต็มแล้ว'):'ขาดอีก '+money(g.target-g.current)}</span></div><details><summary>แก้ไขชื่อ ยอดเป้าหมาย และยอดสะสม</summary><div class="edit-grid"><div class="full"><label for="name-${esc(g.id)}">ชื่อกอง</label><input type="text" maxlength="50" id="name-${esc(g.id)}" value="${esc(g.name)}"></div><div><label for="target-${esc(g.id)}">ยอดเป้าหมาย (บาท)</label><input type="number" min="1" step="1000" inputmode="numeric" id="target-${esc(g.id)}" value="${g.target}"></div><div><label for="current-${esc(g.id)}">ยอดสะสมปัจจุบัน (บาท)</label><input type="number" min="0" step="100" inputmode="numeric" id="current-${esc(g.id)}" value="${g.current}"></div><div class="full"><label for="desc-${esc(g.id)}">คำอธิบาย (ไม่บังคับ)</label><input type="text" maxlength="120" id="desc-${esc(g.id)}" value="${esc(g.desc)}"></div></div><div class="edit-actions"><button class="btn btn-light" data-save="${esc(g.id)}">บันทึกการแก้ไข</button>${i>0?`<button class="btn btn-danger" data-delete="${esc(g.id)}">ลบกองนี้</button>`:''}</div>${done?`<button class="btn btn-ghost done-action" data-use="${esc(g.id)}">ใช้เงินกองนี้แล้ว / เริ่มเก็บใหม่</button>`:''}</details>`;
+        article.appendChild(spendSection(g));
+        const fin=document.createElement('button');fin.type='button';fin.className='btn btn-light done-action';fin.textContent='✅ เสร็จสิ้น · ย้ายไปจัดเก็บ';
+        fin.addEventListener('click',()=>{
+          if(!confirm(`ย้ายกอง “${g.name}” ไปหน้าจัดเก็บหรือไม่?`))return;
+          (state.archived||(state.archived=[])).unshift({...g,doneAt:new Date().toISOString()});
+          state.goals=state.goals.filter(x=>x.id!==g.id);saveState();render();toast('ย้ายไปจัดเก็บแล้ว');
+        });article.appendChild(fin);list.appendChild(article);
+      });
+      list.querySelectorAll('[data-move-up]').forEach(btn=>btn.addEventListener('click',()=>{
+        const idx=state.goals.findIndex(x=>x.id===btn.dataset.moveUp);if(idx<=0)return;
+        [state.goals[idx-1],state.goals[idx]]=[state.goals[idx],state.goals[idx-1]];saveState();render();toast('เลื่อนกองขึ้นแล้ว คิวเติมเงินเปลี่ยนตามนี้');
+      }));
+      list.querySelectorAll('[data-move-down]').forEach(btn=>btn.addEventListener('click',()=>{
+        const idx=state.goals.findIndex(x=>x.id===btn.dataset.moveDown);if(idx<0||idx>=state.goals.length-1)return;
+        [state.goals[idx+1],state.goals[idx]]=[state.goals[idx],state.goals[idx+1]];saveState();render();toast('เลื่อนกองลงแล้ว คิวเติมเงินเปลี่ยนตามนี้');
+      }));
+      list.querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',()=>{
+        const g=state.goals.find(x=>x.id===btn.dataset.save);if(!g)return;
+        const name=document.getElementById('name-'+g.id).value.trim();const target=Number(document.getElementById('target-'+g.id).value);const current=Number(document.getElementById('current-'+g.id).value);const desc=document.getElementById('desc-'+g.id).value.trim();
+        if(!name)return toast('กรุณาใส่ชื่อกอง');if(!Number.isFinite(target)||target<=0)return toast('ยอดเป้าหมายต้องมากกว่า 0');if(!Number.isFinite(current)||current<0)return toast('ยอดสะสมต้องไม่ติดลบ');
+        g.name=name;g.target=target;g.current=current;g.desc=desc;saveState();render();toast('บันทึกกองทุนแล้ว');
+      }));
+      list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{
+        const g=state.goals.find(x=>x.id===btn.dataset.delete);if(!g)return;
+        if(!confirm(`ต้องการลบกอง “${g.name}” ใช่ไหม? ยอดสะสมในกองนี้จะถูกนำออกจากแผน`))return;
+        state.goals=state.goals.filter(x=>x.id!==g.id);saveState();render();toast('ลบกองเป้าหมายแล้ว');
+      }));
+      list.querySelectorAll('[data-use]').forEach(btn=>btn.addEventListener('click',()=>{
+        const g=state.goals.find(x=>x.id===btn.dataset.use);if(!g)return;
+        if(!confirm(`ยืนยันว่าใช้เงินกอง “${g.name}” แล้ว และต้องการเริ่มเก็บกองนี้ใหม่หรือไม่? (รายการจ่ายที่จดไว้ในกองนี้จะถูกล้าง)`))return;
+        g.current=0;g.spends=[];state.history.unshift({date:new Date().toISOString(),amount:0,note:`เริ่มกอง ${g.name} ใหม่`});state.history=state.history.slice(0,50);saveState();render();toast('เริ่มกองนี้ใหม่แล้ว');
+      }));
+    }
+    function renderTimeline(){
+      const box=document.getElementById('timeline');if(!state.goals.length){box.innerHTML='<div class="empty">ยังไม่มีกองเป้าหมาย</div>';return}
+      if(state.monthlySave<=0){box.innerHTML='<div class="empty">ตั้งยอดออมต่อเดือนมากกว่า 0 บาท เพื่อคำนวณระยะเวลาโดยประมาณ</div>';return}
+      let cumulative=0;box.innerHTML='';
+      state.goals.forEach((g,i)=>{
+        const need=Math.max(0,g.target-g.current);const row=document.createElement('div');row.className='timeline-row';
+        if(need===0){row.innerHTML=`<div class="timeline-dot">✓</div><div><div class="timeline-title">${esc(g.name)} · เต็มแล้ว</div><div class="timeline-desc">เป้าหมายสำเร็จแล้ว</div></div>`}
+        else{const start=Math.floor(cumulative/state.monthlySave)+1;cumulative+=need;const end=Math.ceil(cumulative/state.monthlySave);const label=start===end?`ประมาณเดือนที่ ${end}`:`ประมาณเดือนที่ ${start}–${end}`;row.innerHTML=`<div class="timeline-dot">${i+1}</div><div><div class="timeline-title">${esc(g.name)} · ${money(g.target)}</div><div class="timeline-desc">${label} · ต้องเติมอีก ${money(need)}</div></div>`}
+        box.appendChild(row);
+      });
+      const note=document.createElement('div');note.className='note';note.textContent='ระยะเวลาจะคำนวณใหม่อัตโนมัติทุกครั้งที่ยอดสะสม ยอดเป้าหมาย หรือแผนออมต่อเดือนเปลี่ยน รวมถึงเมื่อสลับคิวกองทุน (คิวของแต่ละกองจะเปลี่ยน แต่เวลารวมขึ้นกับยอดที่ยังขาดทั้งหมด) โดยสมมติว่าออมได้ต่อเนื่องและไม่มีการถอนเงิน';box.appendChild(note);
+    }
+    function renderHistory(){
+      const box=document.getElementById('historyList');if(!state.history.length){box.innerHTML='<div class="empty">ยังไม่มีประวัติการเติมเงิน เมื่อเริ่มเติมเงิน รายการจะปรากฏที่นี่</div>';return}
+      box.innerHTML=state.history.slice(0,8).map(item=>{const date=new Date(item.date);const dateText=Number.isNaN(date.getTime())?'':date.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});return `<div class="activity-row"><div><strong>${esc(item.note||'เติมเงิน')}</strong><span class="small-muted">${dateText}</span></div><strong>${item.amount?money(item.amount):'—'}</strong></div>`}).join('');
+    }
+    function renderExpenses(){
+      const month=state.expenseMonth||currentMonthKey();const totals=expenseTotals(month);const budget=budgetForMonth(month);const remainingBudget=budget-totals.regular;const transferred=validNum(state.expenseTransfers[month],0,0);const availableToTransfer=Math.max(0,remainingBudget-transferred);
+      setInput('expenseMonth',month);setInput('expenseBudgetInput',budget);if(!document.getElementById('expenseDate').value)setInput('expenseDate',todayKey());
+      document.getElementById('expenseTotal').textContent=money(totals.all);document.getElementById('expenseToday').textContent=money(totals.today);document.getElementById('expenseRegular').textContent=money(totals.regular);document.getElementById('expenseCount').textContent=`${totals.items.length} รายการ`;
+      const status=document.getElementById('expenseBudgetStatus');status.classList.toggle('negative',remainingBudget<0);document.getElementById('expenseBudgetRemaining').textContent=money(Math.abs(remainingBudget))+(remainingBudget<0?' เกินงบ':'');status.querySelector('span').textContent=remainingBudget<0?'ใช้เกินงบรายจ่ายทั่วไป':'งบเหลือจากรายจ่ายทั่วไป';
+      const monthClosed=isMonthClosed(month);const transferBtn=document.getElementById('transferExpenseSavingsBtn');transferBtn.disabled=availableToTransfer<=0||remaining()<=0||!monthClosed;transferBtn.textContent=availableToTransfer>0?(monthClosed?`นำงบเหลือ ${money(availableToTransfer)} ไปเติมกองทุน`:`รอสิ้นเดือน · คาดว่าเหลือ ${money(availableToTransfer)}`):'ยังไม่มียอดงบเหลือให้โอน';
+      let transferNote=`งบรายจ่ายทั่วไป ${money(budget)} · โอนเข้ากองทุนไปแล้ว ${money(transferred)} ในเดือนนี้`;
+      if(remainingBudget<0)transferNote+=` · ตอนนี้เกินงบ ${money(Math.abs(remainingBudget))}`;
+      else if(transferred>remainingBudget)transferNote+=` · มีการโอนไปแล้วมากกว่ายอดงบเหลือปัจจุบัน ${money(transferred-remainingBudget)} กรุณาตรวจสอบรายการ`;
+      else transferNote+=` · ${monthClosed?'โอนได้อีก':'คาดว่าเหลือ'} ${money(availableToTransfer)}`;
+      document.getElementById('expenseTransferNote').textContent=transferNote+(monthClosed?' · เดือนนี้ปิดงบแล้ว สามารถโอนยอดที่เหลือได้':' · ปุ่มโอนจะใช้ได้เมื่อถึงวันสุดท้ายของเดือน หรือเลือกดูเดือนที่ปิดงบแล้ว')+' และควรบันทึกรายจ่ายให้ครบก่อนโอน';
+      const breakdown=document.getElementById('expenseBreakdown');
+      if(!totals.items.length)breakdown.innerHTML='<div class="empty">ยังไม่มีรายการในเดือนนี้</div>';
+      else{const sums={};totals.items.forEach(e=>{sums[e.category]=(sums[e.category]||0)+e.amount});breakdown.innerHTML=Object.entries(sums).sort((a,b)=>b[1]-a[1]).map(([key,value])=>`<div class="category-row"><span>${esc(EXPENSE_CATEGORIES[key]||'อื่น ๆ')}${key==='trip'?' · แยกงบ':''}</span><strong>${money(value)}</strong></div>`).join('')}
+      const list=document.getElementById('expenseList');const sorted=[...totals.items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));document.getElementById('expenseListCount').textContent=`${sorted.length} รายการ`;
+      if(!sorted.length)list.innerHTML='<div class="empty">ยังไม่มีรายการในเดือนนี้ เริ่มบันทึกค่าใช้จ่ายวันนี้ได้เลย</div>';
+      else list.innerHTML=sorted.map(e=>`<div class="expense-row"><div class="expense-row-main"><div class="expense-row-title">${esc(e.note||EXPENSE_CATEGORIES[e.category]||'รายจ่าย')}</div><div class="expense-row-sub">${e.date.split('-').reverse().join('/')} · ${esc(EXPENSE_CATEGORIES[e.category]||'อื่น ๆ')}${e.category==='trip'?' · แยกจากงบทั่วไป':''}</div></div><strong class="expense-row-amount">${money(e.amount)}</strong><button class="expense-delete" type="button" data-delete-expense="${esc(e.id)}">ลบ</button></div>`).join('');
+      list.querySelectorAll('[data-delete-expense]').forEach(btn=>btn.addEventListener('click',()=>{const e=state.expenses.find(x=>x.id===btn.dataset.deleteExpense);if(!e)return;if(!confirm(`ลบรายจ่าย ${e.note||EXPENSE_CATEGORIES[e.category]} จำนวน ${money(e.amount)} ใช่ไหม?`))return;state.expenses=state.expenses.filter(x=>x.id!==e.id);const m=e.date.slice(0,7);if(state.monthlyReviews[m])state.monthlyReviews[m].dirty=true;Object.keys(state.recurringPayments).forEach(k=>{if(state.recurringPayments[k]===e.id)delete state.recurringPayments[k]});saveState();render();toast('ลบรายการรายจ่ายแล้ว')}));
+    }
+    function renderRecurring(){
+      const list=document.getElementById('recurringList');const month=state.expenseMonth||currentMonthKey();
+      if(!state.recurringExpenses.length){list.innerHTML='<div class="empty">ยังไม่มีรายการประจำ เพิ่มบิลที่จ่ายทุกเดือน เช่น โทรศัพท์ น้ำ หรือไฟฟ้า</div>';return}
+      list.innerHTML=state.recurringExpenses.map(r=>{const key=monthDueKey(month,r.id),expenseId=state.recurringPayments[key],paid=!!expenseId,futureMonth=month>currentMonthKey(),overdue=!paid&&month===currentMonthKey()&&new Date().getDate()>r.dueDay;return `<article class="recurring-item"><div class="recurring-top"><div><div class="recurring-name">${esc(r.name)} ${paid?'<span class="pill status-paid">จ่ายแล้ว</span>':overdue?'<span class="pill" style="color:var(--red);background:#fff0f0">เกินกำหนด</span>':'<span class="pill">ยังไม่จ่าย</span>'}</div><div class="recurring-meta">${money(r.amount)} · ครบกำหนดวันที่ ${r.dueDay} · ${esc(EXPENSE_CATEGORIES[r.category]||'อื่น ๆ')}</div></div><strong>${paid?'✓':'○'}</strong></div><details><summary>แก้ไขรายการประจำ</summary><div class="recurring-edit"><div><label>ชื่อรายการ</label><input type="text" id="recName-${esc(r.id)}" value="${esc(r.name)}" maxlength="60"></div><div><label>จำนวนเงิน</label><input type="number" id="recAmount-${esc(r.id)}" value="${r.amount}" min="0.01" step="0.01"></div><div><label>วันที่ครบกำหนด</label><input type="number" id="recDay-${esc(r.id)}" value="${r.dueDay}" min="1" max="31"></div><div><label>หมวด</label><select id="recCat-${esc(r.id)}">${Object.entries(EXPENSE_CATEGORIES).filter(([k])=>k!=='trip').map(([k,v])=>`<option value="${k}" ${r.category===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div><div class="recurring-actions"><button class="btn btn-light" data-save-rec="${esc(r.id)}">บันทึกแก้ไข</button><button class="btn btn-danger" data-delete-rec="${esc(r.id)}">ลบรายการ</button></div></details><div class="recurring-actions">${paid?`<button class="btn btn-ghost" data-undo-rec="${esc(r.id)}">ยกเลิกบันทึกการจ่าย</button>`:futureMonth?'<button class="btn btn-light" disabled>ยังไม่ถึงเดือนนี้</button>':`<button class="btn btn-green" data-pay-rec="${esc(r.id)}">จ่ายแล้ว + บันทึกในรายจ่าย</button>`}</div></article>`}).join('');
+      list.querySelectorAll('[data-save-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.saveRec);if(!r)return;const name=document.getElementById('recName-'+r.id).value.trim(),amount=Number(document.getElementById('recAmount-'+r.id).value),day=Number(document.getElementById('recDay-'+r.id).value),category=document.getElementById('recCat-'+r.id).value;if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(day)||day<1||day>31)return toast('ตรวจสอบชื่อ จำนวนเงิน และวันที่ครบกำหนด');r.name=name;r.amount=amount;r.dueDay=day;r.category=category;saveState();render();toast('แก้ไขรายการประจำแล้ว')}));
+      list.querySelectorAll('[data-delete-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.deleteRec);if(!r)return;if(!confirm(`ลบรายการประจำ “${r.name}” หรือไม่? รายจ่ายเก่าที่บันทึกไปแล้วจะยังคงอยู่`))return;state.recurringExpenses=state.recurringExpenses.filter(x=>x.id!==r.id);saveState();render();toast('ลบรายการประจำแล้ว')}));
+      list.querySelectorAll('[data-pay-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.payRec);if(!r)return;const key=monthDueKey(month,r.id);if(state.recurringPayments[key])return toast('รายการนี้บันทึกว่าจ่ายแล้วในเดือนนี้');let date=todayKey();if(month!==currentMonthKey()){const [yy,mm]=month.split('-').map(Number),last=new Date(yy,mm,0).getDate();date=`${month}-${String(Math.min(r.dueDay,last)).padStart(2,'0')}`}const expense={id:'expense_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date,category:r.category,note:r.name,amount:r.amount,recurringId:r.id};state.expenses.push(expense);state.recurringPayments[key]=expense.id;state.expenseMonth=month;state.expenseBudgets[month]??=state.livingExpense;if(state.monthlyReviews[month])state.monthlyReviews[month].dirty=true;saveState();render();toast(`บันทึกจ่าย ${r.name} แล้ว`)}));
+      list.querySelectorAll('[data-undo-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.undoRec);if(!r)return;const key=monthDueKey(month,r.id),expenseId=state.recurringPayments[key];if(!expenseId)return;if(!confirm('ยกเลิกการบันทึกการจ่ายและนำรายการรายจ่ายนี้ออกใช่ไหม?'))return;state.expenses=state.expenses.filter(e=>e.id!==expenseId);delete state.recurringPayments[key];if(state.monthlyReviews[month])state.monthlyReviews[month].dirty=true;saveState();render();toast('ยกเลิกการบันทึกแล้ว')}));
+    }
+    function renderMonthlyReview(){
+      const month=state.expenseMonth||currentMonthKey(),totals=expenseTotals(month),budget=budgetForMonth(month),remainingBudget=budget-totals.regular,prev=expenseTotals(shiftMonth(month,-1)).regular,delta=totals.regular-prev,review=monthReview(month),canClose=canCloseMonth(month);
+      document.getElementById('reviewRegular').textContent=`${money(totals.regular)} / ${money(budget)}`;
+      const rem=document.getElementById('reviewRemaining');rem.textContent=remainingBudget<0?`เกิน ${money(Math.abs(remainingBudget))}`:money(remainingBudget);rem.parentElement.classList.toggle('bad',remainingBudget<0);rem.parentElement.classList.toggle('good',remainingBudget>=0);
+      document.getElementById('reviewAll').textContent=money(totals.all);
+      const compare=document.getElementById('reviewCompare');compare.textContent=delta===0?'เท่าเดือนก่อน':`${delta>0?'+':'−'}${money(Math.abs(delta))}`;compare.parentElement.classList.toggle('bad',delta>0);compare.parentElement.classList.toggle('good',delta<0);
+      const status=document.getElementById('reviewStatus');status.textContent=review?(review.dirty?'ปิดแล้ว · มีรายการเปลี่ยนแปลง':'ปิดบัญชีแล้ว'):'ยังไม่ปิดบัญชี';status.style.color=review?(review.dirty?'var(--amber)':'var(--green)'):'var(--muted)';
+      document.getElementById('reviewStatusLabel').textContent=monthText(month);
+      const hint=document.getElementById('reviewHint');hint.textContent=`${remainingBudget>=0?'เหลืองบ '+money(remainingBudget):'เกินงบ '+money(Math.abs(remainingBudget))} · เทียบรายจ่ายทั่วไปเดือนก่อน ${delta>0?'เพิ่มขึ้น '+money(delta):delta<0?'ลดลง '+money(-delta):'เท่าเดิม'} · ทริปถูกรวมในยอดทั้งหมดแต่ไม่หักจากงบทั่วไป`;
+      const closeBtn=document.getElementById('closeMonthBtn'),reopenBtn=document.getElementById('reopenMonthBtn');closeBtn.hidden=!!review&&!review.dirty;closeBtn.disabled=!canClose;closeBtn.textContent=review&&review.dirty?'อัปเดตสรุปปิดเดือน':`ปิดบัญชี ${monthText(month)}`;reopenBtn.hidden=!review;closeBtn.title=canClose?'บันทึกสรุปเดือน':'ปิดบัญชีได้เมื่อถึงวันสุดท้ายของเดือน หรือเลือกเดือนที่ผ่านมา';
+    }
+    function renderDebt(){
+      const d=state.debt,paidPrincipal=d.openingBalance-d.currentBalance,totalPrincipal=d.payments.reduce((s,p)=>s+p.principal,0),totalInterest=d.payments.reduce((s,p)=>s+p.interest,0),totalPaid=d.payments.reduce((s,p)=>s+p.amount,0),pct=d.openingBalance>0?Math.max(0,Math.min(100,paidPrincipal/d.openingBalance*100)):0,forecast=debtForecast();
+      document.getElementById('debtBalanceDisplay').textContent=money2(d.currentBalance);document.getElementById('debtProgressBar').style.width=pct+'%';document.getElementById('debtPaidDown').textContent=`ลดเงินต้นแล้ว ${money2(Math.max(0,paidPrincipal))}`;document.getElementById('debtPaidPercent').textContent=`${pct.toFixed(1)}%`;
+      document.getElementById('debtPrincipalTotal').textContent=money2(totalPrincipal);document.getElementById('debtInterestTotal').textContent=money2(totalInterest);document.getElementById('debtPaidTotal').textContent=money2(totalPaid);document.getElementById('debtEta').textContent=!d.currentBalance?'—':forecast.months===null?'คำนวณไม่ได้':`ประมาณ ${forecast.months} งวด`;
+      setInput('debtOriginalInput',d.openingBalance);setInput('debtBalanceInput',d.currentBalance);setInput('debtPaymentPlanInput',d.paymentAmount);setInput('debtRecordAmount',d.paymentAmount);
+      const sorted=[...d.payments].sort((a,b)=>(a.date||a.period).localeCompare(b.date||b.period));let balance=d.openingBalance;const rows=[];for(const item of sorted){balance=Math.max(0,balance-item.principal);const periodLabel=monthText(item.period);rows.push(`<tr><td>${esc(periodLabel)}${item.date?'<br><span class="small-muted">'+item.date.split('-').reverse().join('/')+'</span>':''}</td><td>${money2(item.amount)}</td><td>${money2(item.principal)}</td><td>${money2(item.interest)}</td><td>${money2(balance)}</td></tr>`)}
+      document.getElementById('debtPaymentHistory').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5">ยังไม่มีประวัติ</td></tr>';document.getElementById('debtTablePaid').textContent=money2(totalPaid);document.getElementById('debtTablePrincipal').textContent=money2(totalPrincipal);document.getElementById('debtTableInterest').textContent=money2(totalInterest);
+      const rate=forecast.rate*100;document.getElementById('debtForecastNote').textContent=`จาก ${d.payments.length} งวดจริงที่บันทึกไว้ ระบบอนุมานค่าเฉลี่ยดอกเบี้ยประมาณ ${rate.toFixed(3)}% ต่องวด และคาดการณ์โดยใช้ค่างวด ${money(d.paymentAmount)} เป็นสมมติฐาน จึงคาดว่าเหลือประมาณ ${forecast.months??'ไม่สามารถคำนวณ'} งวด ดอกเบี้ยจริงเปลี่ยนตามจำนวนวัน ยอดคงเหลือ วันตัดรอบ และวันที่ชำระ โปรดใช้ยอดในแอปธนาคารเป็นหลัก`;
+    }
+    function renderReminders(){
+      setInput('dailyReminderTime',state.reminders.dailyTime);setInput('monthlyReminderTime',state.reminders.monthlyTime);
+      const banner=document.getElementById('reminderBanner'),now=new Date(),today=todayKey(),time=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,hasToday=state.expenses.some(e=>e.date===today),parts=[];
+      if(time>=state.reminders.dailyTime&&!hasToday)parts.push(`<strong>ถึงเวลาบันทึกรายจ่ายวันนี้แล้ว</strong>ยังไม่มีรายการของวันนี้ บันทึกก่อนนอนเพื่อให้สรุปสิ้นเดือนแม่นขึ้น`);
+      if(now.getDate()===1){const prev=shiftMonth(currentMonthKey(),-1);if(!state.monthlyReviews[prev]||state.monthlyReviews[prev].dirty)parts.push(`<strong>ได้เวลาสรุปบัญชีเดือนที่แล้ว</strong>เลือก ${esc(monthText(prev))} ในตัวเลือกเดือน แล้วตรวจสอบและปิดบัญชี`)}
+      banner.innerHTML=parts.join('<br><br>');banner.classList.toggle('show',parts.length>0);
+    }
+    function downloadCalendarReminders(){
+      const now=new Date(),[dh,dm]=state.reminders.dailyTime.split(':').map(Number),[mh,mm]=state.reminders.monthlyTime.split(':').map(Number);
+      const dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate(),dh,dm);if(dayStart<=now)dayStart.setDate(dayStart.getDate()+1);
+      const monthStart=new Date(now.getFullYear(),now.getMonth()+1,1,mh,mm);
+      const icsDate=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
+      const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+      const event=(uid,dt,title,description,rule)=>`BEGIN:VEVENT\r\nUID:${uid}@myfinancialgoal\r\nDTSTAMP:${stamp}\r\nDTSTART;TZID=Asia/Bangkok:${icsDate(dt)}\r\nDURATION:PT5M\r\nRRULE:${rule}\r\nSUMMARY:${title}\r\nDESCRIPTION:${description}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${title}\r\nEND:VALARM\r\nEND:VEVENT`;
+      const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Financial Goal//iPhone//TH','CALSCALE:GREGORIAN','X-WR-TIMEZONE:Asia/Bangkok','BEGIN:VTIMEZONE','TZID:Asia/Bangkok','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0700','TZOFFSETTO:+0700','TZNAME:ICT','END:STANDARD','END:VTIMEZONE',event('daily-expense-reminder',dayStart,'บันทึกรายจ่ายประจำวัน','เปิด My Financial Goal แล้วบันทึกรายจ่ายวันนี้','FREQ=DAILY'),event('monthly-review-reminder',monthStart,'สรุปบัญชี My Financial Goal','ตรวจรายจ่ายเดือนที่ผ่านมาและปิดบัญชี','FREQ=MONTHLY;BYMONTHDAY=1'),'END:VCALENDAR'].join('\r\n');
+      const blob=new Blob([content],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-financial-goal-reminders.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('สร้างไฟล์เตือนสำหรับ Apple Calendar แล้ว');
+    }
+    function render(){
+      const saved=totalSaved(),target=totalTarget(),left=remaining(),pct=target?Math.min(100,saved/target*100):0;const months=state.monthlySave>0?Math.ceil(left/state.monthlySave):null;
+      document.getElementById('heroSaved').textContent=money(saved);document.getElementById('heroTarget').textContent=money(target);document.getElementById('heroRemaining').textContent=money(left);document.getElementById('heroEta').textContent=left===0?'ครบแล้ว':months===null?'—':`${months} เดือน`;
+      document.getElementById('overallPercent').textContent=`${Math.round(pct)}%`;document.getElementById('overviewSaved').textContent=money(saved);document.getElementById('overviewTarget').textContent=`จาก ${money(target)}`;document.getElementById('overviewLeft').textContent=`เหลืออีก ${money(left)}`;document.getElementById('overviewRate').textContent=`แผนเดือนละ ${money(state.monthlySave)}`;document.getElementById('overallBar').style.width=pct+'%';
+      setInput('monthlySave',state.monthlySave);setInput('salaryInput',state.monthlySalary);setInput('otInput',state.monthlyOT);setInput('ptsInput',state.monthlyPTS);setInput('p4pInput',state.monthlyP4P);setInput('gpfInput',state.gpfRate);setInput('debtInput',state.debtPayment);setInput('expenseInput',state.livingExpense);
+      const gpf=gpfDeduction(),surplus=monthlySurplus(),balance=document.getElementById('monthlyBalance');document.getElementById('gpfValue').textContent=money(gpf);document.getElementById('surplusValue').textContent=money(surplus);balance.classList.toggle('negative',surplus<state.monthlySave);balance.querySelector('span').textContent=surplus<state.monthlySave?'เงินเหลือไม่พอแผนออมที่ตั้งไว้':'เงินเหลือหลังหัก กบข. หนี้ และค่าใช้จ่าย';
+      document.getElementById('savingHint').textContent=`รายได้รวม ${money(monthlyIncome())} · หัก กบข. ${money(gpf)} · หักหนี้และค่าใช้จ่ายแล้วเหลือ ${money(surplus)} · ตั้งเป้าออม ${money(state.monthlySave)} ต่อเดือน`; 
+      renderActive();renderGoals();renderArchive();renderBackupNote();renderTimeline();renderHistory();renderExpenses();renderRecurring();renderMonthlyReview();renderDebt();renderReminders();
+    }
+    function allocateAmount(amount){
+      let left=amount;const allocations=[];
+      for(const g of state.goals){if(left<=0)break;const need=Math.max(0,g.target-g.current);if(!need)continue;const add=Math.min(need,left);g.current+=add;left-=add;allocations.push(`${g.name} ${money(add)}`)}
+      return {used:amount-left,left,allocations};
+    }
+    function addDeposit(amount){
+      const result=allocateAmount(amount);if(result.used<=0)return toast('ทุกกองเต็มแล้ว เพิ่มกองใหม่ได้ด้านล่าง');
+      state.history.unshift({date:new Date().toISOString(),amount:result.used,note:result.allocations.join(' · ')});state.history=state.history.slice(0,100);saveState();render();toast(result.left>0?`เติมแล้ว ${money(result.used)} · ส่วนเกิน ${money(result.left)} ไม่ได้นำไปบันทึก`:`เติมเงินแล้ว ${money(result.used)} 🎉`);
+    }
+    function bindSetting(id,key){document.getElementById(id).addEventListener('change',e=>{const value=Number(e.target.value);if(!Number.isFinite(value)||value<0){e.target.value=state[key];return toast('กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไป')}state[key]=value;if(key==='livingExpense'){state.expenseBudgets[currentMonthKey()]=value;if(state.monthlyReviews[currentMonthKey()])state.monthlyReviews[currentMonthKey()].dirty=true}if(key==='debtPayment')state.debt.paymentAmount=value;saveState();render();toast('อัปเดตแผนรายเดือนแล้ว')})}
+    bindSetting('monthlySave','monthlySave');bindSetting('salaryInput','monthlySalary');bindSetting('otInput','monthlyOT');bindSetting('ptsInput','monthlyPTS');bindSetting('p4pInput','monthlyP4P');bindSetting('debtInput','debtPayment');bindSetting('expenseInput','livingExpense');
+    document.getElementById('gpfInput').addEventListener('change',e=>{const value=Number(e.target.value);if(!Number.isFinite(value)||value<0||value>100){e.target.value=state.gpfRate;return toast('อัตรา กบข. ต้องอยู่ระหว่าง 0–100%')}state.gpfRate=value;saveState();render();toast('อัปเดตอัตราหัก กบข. แล้ว')});
+    document.getElementById('addGoalBtn').addEventListener('click',()=>{
+      const name=document.getElementById('newGoalName').value.trim();const target=Number(document.getElementById('newGoalTarget').value);const icon=document.getElementById('newGoalIcon').value.trim()||'🎯';
+      if(!name)return toast('กรุณาใส่ชื่อเป้าหมาย');if(!Number.isFinite(target)||target<=0)return toast('ยอดเป้าหมายต้องมากกว่า 0');
+      state.goals.push({id:'goal_'+Date.now(),name,icon,target,current:0,desc:'เป้าหมายใหม่'});saveState();document.getElementById('newGoalName').value='';document.getElementById('newGoalTarget').value='';document.getElementById('newGoalIcon').value='🎯';render();toast('เพิ่มกองเป้าหมายแล้ว');
+    });
+    document.getElementById('addExpenseBtn').addEventListener('click',()=>{
+      const date=document.getElementById('expenseDate').value||todayKey();const category=document.getElementById('expenseCategory').value;const amount=Number(document.getElementById('expenseAmount').value);const note=document.getElementById('expenseNote').value.trim();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('กรุณาเลือกวันที่ให้ถูกต้อง');if(!Object.prototype.hasOwnProperty.call(EXPENSE_CATEGORIES,category))return toast('กรุณาเลือกหมวดรายจ่าย');if(!Number.isFinite(amount)||amount<=0)return toast('กรุณากรอกจำนวนเงินมากกว่า 0');
+      state.expenses.push({id:'expense_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date,category,note,amount});if(state.monthlyReviews[date.slice(0,7)])state.monthlyReviews[date.slice(0,7)].dirty=true;if(state.expenseBudgets[date.slice(0,7)]==null)state.expenseBudgets[date.slice(0,7)]=state.livingExpense;
+      state.expenseMonth=date.slice(0,7);document.getElementById('expenseAmount').value='';document.getElementById('expenseNote').value='';setInput('expenseDate',todayKey());saveState();render();toast('บันทึกรายจ่ายแล้ว ยอดรวมอัปเดตเรียบร้อย');
+    });
+    document.getElementById('expenseMonth').addEventListener('change',e=>{
+      const month=e.target.value;if(!/^\d{4}-\d{2}$/.test(month)){e.target.value=state.expenseMonth;return toast('กรุณาเลือกเดือนให้ถูกต้อง')}
+      state.expenseMonth=month;if(state.expenseBudgets[month]==null)state.expenseBudgets[month]=state.livingExpense;saveState();render();
+    });
+    document.getElementById('expenseBudgetInput').addEventListener('change',e=>{
+      const value=Number(e.target.value);if(!Number.isFinite(value)||value<0){e.target.value=budgetForMonth(state.expenseMonth);return toast('งบรายจ่ายต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป')}
+      state.expenseBudgets[state.expenseMonth]=value;if(state.expenseMonth===currentMonthKey())state.livingExpense=value;if(state.monthlyReviews[state.expenseMonth])state.monthlyReviews[state.expenseMonth].dirty=true;saveState();render();toast('อัปเดตงบรายจ่ายของเดือนนี้แล้ว');
+    });
+    document.getElementById('transferExpenseSavingsBtn').addEventListener('click',()=>{
+      const month=state.expenseMonth;const totals=expenseTotals(month);const remainingBudget=budgetForMonth(month)-totals.regular;const already=validNum(state.expenseTransfers[month],0,0);const available=Math.max(0,remainingBudget-already);
+      if(!isMonthClosed(month))return toast('รอให้ถึงวันสุดท้ายของเดือนก่อน แล้วค่อยสรุปยอดออม');if(available<=0)return toast('ยังไม่มียอดเหลืองบที่โอนได้');if(remaining()<=0)return toast('ทุกกองเต็มแล้ว ไม่มีกองให้เติม');
+      if(!confirm(`ยอดงบรายจ่ายทั่วไปที่เหลือและยังไม่เคยโอนคือ ${money(available)}\nแนะนำให้โอนเมื่อสิ้นเดือนและบันทึกรายจ่ายครบแล้ว\nต้องการนำยอดนี้ไปเติมกองทุนตามคิวหรือไม่?`))return;
+      const result=allocateAmount(available);if(result.used<=0)return toast('ทุกกองเต็มแล้ว เพิ่มกองใหม่ก่อน');
+      state.expenseTransfers[month]=already+result.used;state.history.unshift({date:new Date().toISOString(),amount:result.used,note:`ออมจากงบรายจ่าย ${month}: ${result.allocations.join(' · ')}`});state.history=state.history.slice(0,100);saveState();render();toast(`โอนเงินเหลือเข้ากองทุนแล้ว ${money(result.used)} 🎉`);
+    });
+    document.getElementById('addRecurringBtn').addEventListener('click',()=>{
+      const name=document.getElementById('recurringName').value.trim(),amount=Number(document.getElementById('recurringAmount').value),dueDay=Number(document.getElementById('recurringDueDay').value),category=document.getElementById('recurringCategory').value;
+      if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(dueDay)||dueDay<1||dueDay>31)return toast('กรุณากรอกชื่อ จำนวนเงิน และวันที่ครบกำหนดให้ถูกต้อง');
+      state.recurringExpenses.push({id:'rec_'+Date.now(),name,amount,dueDay,category});saveState();setInput('recurringName','');setInput('recurringAmount','');render();toast('เพิ่มรายการประจำแล้ว');
+    });
+    document.getElementById('closeMonthBtn').addEventListener('click',()=>{
+      const month=state.expenseMonth,totals=expenseTotals(month);if(!canCloseMonth(month))return toast('ปิดบัญชีได้เมื่อถึงวันสุดท้ายของเดือน หรือเลือกเดือนที่ผ่านมา');
+      if(!confirm(`ปิดบัญชี ${monthText(month)} ใช่ไหม?\nรายจ่ายทั่วไป ${money(totals.regular)} จากงบ ${money(budgetForMonth(month))}\nรวมทุกหมวด ${money(totals.all)}\nหลังปิดแล้ว หากเพิ่ม/ลบรายจ่าย ระบบจะให้ปิดสรุปใหม่`))return;
+      const sums={};totals.items.forEach(e=>sums[e.category]=(sums[e.category]||0)+e.amount);state.monthlyReviews[month]={closedAt:new Date().toISOString(),budget:budgetForMonth(month),regular:totals.regular,all:totals.all,remaining:budgetForMonth(month)-totals.regular,categories:sums,dirty:false};saveState();render();toast('บันทึกสรุปปิดบัญชีแล้ว');
+    });
+    document.getElementById('reopenMonthBtn').addEventListener('click',()=>{const month=state.expenseMonth;if(!state.monthlyReviews[month])return;if(!confirm(`เปิดบัญชี ${monthText(month)} อีกครั้งหรือไม่?`))return;delete state.monthlyReviews[month];saveState();render();toast('เปิดบัญชีอีกครั้งแล้ว')});
+    document.getElementById('updateDebtBtn').addEventListener('click',()=>{
+      const opening=Number(document.getElementById('debtOriginalInput').value),balance=Number(document.getElementById('debtBalanceInput').value),payment=Number(document.getElementById('debtPaymentPlanInput').value);
+      if(!Number.isFinite(opening)||opening<0||!Number.isFinite(balance)||balance<0||balance>opening||!Number.isFinite(payment)||payment<0)return toast('ตรวจสอบยอดหนี้เริ่มต้น ยอดคงเหลือ และค่างวด');
+      state.debt.openingBalance=opening;state.debt.currentBalance=balance;state.debt.paymentAmount=payment;state.debtPayment=payment;saveState();render();toast('อัปเดตข้อมูลหนี้แล้ว');
+    });
+    document.getElementById('addDebtPaymentBtn').addEventListener('click',()=>{
+      const date=document.getElementById('debtRecordDate').value||todayKey(),amount=Number(document.getElementById('debtRecordAmount').value),principal=Number(document.getElementById('debtRecordPrincipal').value),interest=Number(document.getElementById('debtRecordInterest').value);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(amount)||amount<=0||!Number.isFinite(principal)||principal<0||!Number.isFinite(interest)||interest<0)return toast('กรุณากรอกวันที่ ยอดชำระ เงินต้น และดอกเบี้ย');
+      if(Math.abs(amount-principal-interest)>0.05)return toast('ยอดชำระต้องเท่ากับเงินต้น + ดอกเบี้ย');if(principal>state.debt.currentBalance+0.01)return toast('เงินต้นที่ตัดมากกว่ายอดหนี้คงเหลือ');
+      state.debt.payments.push({period:date.slice(0,7),date,amount,principal,interest});state.debt.currentBalance=Math.max(0,state.debt.currentBalance-principal);state.debt.paymentAmount=amount;state.debtPayment=amount;setInput('debtRecordPrincipal','');setInput('debtRecordInterest','');setInput('debtRecordDate',todayKey());saveState();render();toast('บันทึกงวดชำระและปรับยอดหนี้แล้ว');
+    });
+    document.getElementById('dailyReminderTime').addEventListener('change',e=>{if(!/^\d{2}:\d{2}$/.test(e.target.value))return;state.reminders.dailyTime=e.target.value;saveState();renderReminders();toast('เปลี่ยนเวลาเตือนรายวันแล้ว')});
+    document.getElementById('monthlyReminderTime').addEventListener('change',e=>{if(!/^\d{2}:\d{2}$/.test(e.target.value))return;state.reminders.monthlyTime=e.target.value;saveState();renderReminders();toast('เปลี่ยนเวลาเตือนสรุปเดือนแล้ว')});
+    document.getElementById('downloadRemindersBtn').addEventListener('click',downloadCalendarReminders);
+
+    document.getElementById('exportBtn').addEventListener('click',()=>{
+      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='my-financial-goal-backup.json';try{localStorage.setItem('mfg_lastBackup',String(Date.now()))}catch(_){}document.getElementById('backupNote').hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('สร้างไฟล์สำรองแล้ว');
+    });
+    document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change',async e=>{
+      const file=e.target.files&&e.target.files[0];if(!file)return;
+      try{const p=JSON.parse(await file.text());if(!p||!Array.isArray(p.goals))throw new Error('bad');for(const k of ['monthlySave','monthlySalary','monthlyOT','monthlyPTS','monthlyP4P','debtPayment','livingExpense'])state[k]=validNum(p[k],state[k],0);state.gpfRate=Math.min(100,validNum(p.gpfRate,state.gpfRate,0));state.goals=p.goals.map((g,i)=>normalizeGoal(g,i));state.archived=normalizeArchived(p.archived);state.history=Array.isArray(p.history)?p.history.slice(0,100):[];state.expenses=Array.isArray(p.expenses)?p.expenses.map(normalizeExpense).filter(e=>e.amount>0):[];state.expenseBudgets={};if(p.expenseBudgets&&typeof p.expenseBudgets==='object'){for(const [m,v] of Object.entries(p.expenseBudgets)){if(/^\d{4}-\d{2}$/.test(m))state.expenseBudgets[m]=validNum(v,state.livingExpense,0)}}state.expenseTransfers={};if(p.expenseTransfers&&typeof p.expenseTransfers==='object'){for(const [m,v] of Object.entries(p.expenseTransfers)){if(/^\d{4}-\d{2}$/.test(m))state.expenseTransfers[m]=validNum(v,0,0)}}state.expenseMonth=/^\d{4}-\d{2}$/.test(String(p.expenseMonth||''))?p.expenseMonth:currentMonthKey();state.recurringExpenses=Array.isArray(p.recurringExpenses)?p.recurringExpenses.map(normalizeRecurring):[];state.recurringPayments=p.recurringPayments&&typeof p.recurringPayments==='object'?p.recurringPayments:{};state.monthlyReviews=p.monthlyReviews&&typeof p.monthlyReviews==='object'?p.monthlyReviews:{};state.reminders={dailyTime:/^\d{2}:\d{2}$/.test(String(p.reminders?.dailyTime||''))?p.reminders.dailyTime:'20:30',monthlyTime:/^\d{2}:\d{2}$/.test(String(p.reminders?.monthlyTime||''))?p.reminders.monthlyTime:'20:00'};state.debt=normalizeDebt(p.debt);if(!p.debt)state.debt.paymentAmount=state.debtPayment;if(state.expenseBudgets[currentMonthKey()]==null)state.expenseBudgets[currentMonthKey()]=state.livingExpense;saveState();render();toast('นำเข้าข้อมูลสำเร็จแล้ว')}
+      catch(_){toast('ไฟล์ไม่ถูกต้อง หรือไม่ใช่ไฟล์สำรองของแอปนี้')}e.target.value='';
+    });
+    document.getElementById('resetBtn').addEventListener('click',()=>{if(!confirm('ต้องการรีเซ็ตทุกกองและแผนรายเดือนกลับเป็นค่าเริ่มต้นหรือไม่? แนะนำให้สำรองข้อมูลก่อน'))return;state=clone(defaults);saveState();render();toast('รีเซ็ตแผนเรียบร้อย')});
+    if(state.expenseBudgets[currentMonthKey()]==null)state.expenseBudgets[currentMonthKey()]=state.livingExpense;
+    setInput('expenseDate',todayKey());setInput('debtRecordDate',todayKey());
+    saveState();render();
+    window.addEventListener('pageshow',()=>setInput('expenseDate',todayKey()));
+    if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));  setupCollapse();
+    document.getElementById('backupNow').addEventListener('click',()=>document.getElementById('exportBtn').click());
+    document.getElementById('archiveOpen').addEventListener('click',()=>{document.getElementById('archivePage').hidden=false});
+    document.getElementById('archiveClose').addEventListener('click',()=>{document.getElementById('archivePage').hidden=true});
+  
+  </script>
+</body>
+</html>
