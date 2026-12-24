@@ -127,7 +127,7 @@
       </div>
       <div class="calc-row"><span id="reviewStatusLabel">สถานะเดือน</span><strong id="reviewStatus">ยังไม่ปิดบัญชี</strong></div>
       <p class="hint" id="reviewHint">ยอดเงินที่ประหยัดได้จะคำนวณจากงบรายจ่ายทั่วไป ไม่รวมงบทริป</p>
-      <div class="review-actions"><button class="btn btn-light" id="closeMonthBtn">ปิดบัญชีเดือนนี้</button><button class="btn btn-ghost" id="reopenMonthBtn" hidden>เปิดบัญชีอีกครั้ง</button></div>
+      
     </section>
 
     <div class="section-head"><div><h2>Debt Freedom Tracker</h2><p>ติดตามยอดหนี้จริง เงินต้น ดอกเบี้ย และเวลาที่คาดว่าจะปิดหนี้</p></div></div>
@@ -188,7 +188,13 @@
     const LEGACY_KEYS=['myFinancialGoal_v4','myFinancialGoal_v3','myFinancialGoal_v2','myFinancialGoal_v1'];
     const EXPENSE_CATEGORIES={food:'อาหาร / เครื่องดื่ม',fuel:'น้ำมัน / เดินทางประจำวัน',father:'ให้พ่อ',shopping:'Skincare / ช้อปปิ้ง',bills:'โทรศัพท์ / น้ำ / ไฟ',trip:'ทริปต่างประเทศ (แยกกองเที่ยว)',other:'อื่น ๆ'};
     const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-    const currentMonthKey=()=>todayKey().slice(0,7);
+    // วันเงินเดือนออก (ผู้รับรอบเดียว = รอบ 2) ตามปฏิทินกรมบัญชีกลาง
+    const PAYDAYS={'2026-03':26,'2026-04':27,'2026-05':26,'2026-06':25,'2026-07':23,'2026-08':26,'2026-09':25,'2026-10':27,'2026-11':25,'2026-12':25,'2027-01':26,'2027-02':23,'2027-03':26,'2027-04':27,'2027-05':26,'2027-06':25,'2027-07':26,'2027-08':26,'2027-09':27,'2027-10':26,'2027-11':25,'2027-12':27};
+    const payday=m=>{if(PAYDAYS[m])return PAYDAYS[m];const [y,mm]=m.split('-').map(Number);let d=25;while([0,6].includes(new Date(y,mm-1,d).getDay()))d--;return d};
+    const addMonth=(m,n)=>{const [y,mm]=m.split('-').map(Number),d=new Date(y,mm-1+n,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
+    const cycleOf=date=>{const m=date.slice(0,7);return Number(date.slice(8,10))>=payday(m)?addMonth(m,1):m};
+    const currentMonthKey=()=>cycleOf(todayKey());
+    const dueDate=(month,day)=>{const make=m=>{const [y,mm]=m.split('-').map(Number);return `${m}-${String(Math.min(day,new Date(y,mm,0).getDate())).padStart(2,'0')}`};const d=make(month);return cycleOf(d)===month?d:make(addMonth(month,-1))};
     const debtSeedPayments=[];
     const defaults={monthlySave:0,monthlySalary:0,monthlyOT:0,monthlyPTS:0,monthlyP4P:0,gpfRate:3,debtPayment:0,livingExpense:0,goals:[
       {id:'emergency',name:'เงินสำรองฉุกเฉิน',icon:'🛟',target:80000,current:0,desc:'กันเงินไว้รองรับเหตุจำเป็น ไม่ใช้ปนกับเงินเที่ยว'},
@@ -245,11 +251,11 @@
     const monthlySurplus=()=>monthlyIncome()-gpfDeduction()-state.debtPayment-state.livingExpense;
     const budgetForMonth=month=>state.expenseBudgets[month]==null?state.livingExpense:state.expenseBudgets[month];
     const isMonthClosed=month=>!!state.monthlyReviews[month]&&!state.monthlyReviews[month].dirty;
-    const monthExpenses=month=>state.expenses.filter(e=>e.date.slice(0,7)===month);
+    const monthExpenses=month=>state.expenses.filter(e=>cycleOf(e.date)===month);
     const expenseTotals=month=>{const items=monthExpenses(month);const all=items.reduce((sum,e)=>sum+e.amount,0);const regular=items.filter(e=>e.category!=='trip').reduce((sum,e)=>sum+e.amount,0);const today=items.filter(e=>e.date===todayKey()).reduce((sum,e)=>sum+e.amount,0);return {items,all,regular,today}};
     const shiftMonth=(month,delta)=>{const [y,m]=month.split('-').map(Number);const d=new Date(y,m-1+delta,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
     const monthText=month=>{const [y,m]=month.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})};
-    const canCloseMonth=month=>month<currentMonthKey()||(month===currentMonthKey()&&todayKey().slice(8)==String(new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()).padStart(2,'0'));
+    const canCloseMonth=month=>month<currentMonthKey();
     const monthReview=month=>state.monthlyReviews[month]||null;
     function debtRateEstimate(){let balance=state.debt.openingBalance,totalInterest=0,totalOpening=0;const payments=[...state.debt.payments].sort((a,b)=>(a.date||a.period).localeCompare(b.date||b.period));for(const p of payments){totalOpening+=Math.max(0,balance);totalInterest+=p.interest;balance=Math.max(0,balance-p.principal)}return totalOpening>0?totalInterest/totalOpening:0.0056}
     function debtForecast(){let balance=state.debt.currentBalance,rate=debtRateEstimate(),months=0,interestFuture=0;const payment=state.debt.paymentAmount;while(balance>0.01&&months<600&&payment>0){const interest=balance*rate;if(payment<=interest) return {months:null,interestFuture,rate};const principal=Math.min(balance,payment-interest);balance-=principal;interestFuture+=interest;months++}return {months:balance<=0.01?months:null,interestFuture,rate}}
@@ -399,42 +405,61 @@
       const list=document.getElementById('expenseList');const sorted=[...totals.items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));document.getElementById('expenseListCount').textContent=`${sorted.length} รายการ`;
       if(!sorted.length)list.innerHTML='<div class="empty">ยังไม่มีรายการในเดือนนี้ เริ่มบันทึกค่าใช้จ่ายวันนี้ได้เลย</div>';
       else list.innerHTML=sorted.map(e=>`<div class="expense-row"><div class="expense-row-main"><div class="expense-row-title">${esc(e.note||EXPENSE_CATEGORIES[e.category]||'รายจ่าย')}</div><div class="expense-row-sub">${e.date.split('-').reverse().join('/')} · ${esc(EXPENSE_CATEGORIES[e.category]||'อื่น ๆ')}${e.category==='trip'?' · แยกจากงบทั่วไป':''}</div></div><strong class="expense-row-amount">${money(e.amount)}</strong><button class="expense-delete" type="button" data-delete-expense="${esc(e.id)}">ลบ</button></div>`).join('');
-      list.querySelectorAll('[data-delete-expense]').forEach(btn=>btn.addEventListener('click',()=>{const e=state.expenses.find(x=>x.id===btn.dataset.deleteExpense);if(!e)return;if(!confirm(`ลบรายจ่าย ${e.note||EXPENSE_CATEGORIES[e.category]} จำนวน ${money(e.amount)} ใช่ไหม?`))return;state.expenses=state.expenses.filter(x=>x.id!==e.id);const m=e.date.slice(0,7);if(state.monthlyReviews[m])state.monthlyReviews[m].dirty=true;Object.keys(state.recurringPayments).forEach(k=>{if(state.recurringPayments[k]===e.id)delete state.recurringPayments[k]});saveState();render();toast('ลบรายการรายจ่ายแล้ว')}));
+      list.querySelectorAll('[data-delete-expense]').forEach(btn=>btn.addEventListener('click',()=>{const e=state.expenses.find(x=>x.id===btn.dataset.deleteExpense);if(!e)return;if(!confirm(`ลบรายจ่าย ${e.note||EXPENSE_CATEGORIES[e.category]} จำนวน ${money(e.amount)} ใช่ไหม?`))return;state.expenses=state.expenses.filter(x=>x.id!==e.id);const m=cycleOf(e.date);if(state.monthlyReviews[m])state.monthlyReviews[m].dirty=true;Object.keys(state.recurringPayments).forEach(k=>{if(state.recurringPayments[k]===e.id)delete state.recurringPayments[k]});saveState();render();toast('ลบรายการรายจ่ายแล้ว')}));
     }
     function renderRecurring(){
       const list=document.getElementById('recurringList');const month=state.expenseMonth||currentMonthKey();
       if(!state.recurringExpenses.length){list.innerHTML='<div class="empty">ยังไม่มีรายการประจำ เพิ่มบิลที่จ่ายทุกเดือน เช่น โทรศัพท์ น้ำ หรือไฟฟ้า</div>';return}
-      list.innerHTML=state.recurringExpenses.map(r=>{const key=monthDueKey(month,r.id),expenseId=state.recurringPayments[key],paid=!!expenseId,futureMonth=month>currentMonthKey(),overdue=!paid&&month===currentMonthKey()&&new Date().getDate()>r.dueDay;return `<article class="recurring-item"><div class="recurring-top"><div><div class="recurring-name">${esc(r.name)} ${paid?'<span class="pill status-paid">จ่ายแล้ว</span>':overdue?'<span class="pill" style="color:var(--red);background:#fff0f0">เกินกำหนด</span>':'<span class="pill">ยังไม่จ่าย</span>'}</div><div class="recurring-meta">${money(r.amount)} · ครบกำหนดวันที่ ${r.dueDay} · ${esc(EXPENSE_CATEGORIES[r.category]||'อื่น ๆ')}</div></div><strong>${paid?'✓':'○'}</strong></div><details><summary>แก้ไขรายการประจำ</summary><div class="recurring-edit"><div><label>ชื่อรายการ</label><input type="text" id="recName-${esc(r.id)}" value="${esc(r.name)}" maxlength="60"></div><div><label>จำนวนเงิน</label><input type="number" id="recAmount-${esc(r.id)}" value="${r.amount}" min="0.01" step="0.01"></div><div><label>วันที่ครบกำหนด</label><input type="number" id="recDay-${esc(r.id)}" value="${r.dueDay}" min="1" max="31"></div><div><label>หมวด</label><select id="recCat-${esc(r.id)}">${Object.entries(EXPENSE_CATEGORIES).filter(([k])=>k!=='trip').map(([k,v])=>`<option value="${k}" ${r.category===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div><div class="recurring-actions"><button class="btn btn-light" data-save-rec="${esc(r.id)}">บันทึกแก้ไข</button><button class="btn btn-danger" data-delete-rec="${esc(r.id)}">ลบรายการ</button></div></details><div class="recurring-actions">${paid?`<button class="btn btn-ghost" data-undo-rec="${esc(r.id)}">ยกเลิกบันทึกการจ่าย</button>`:futureMonth?'<button class="btn btn-light" disabled>ยังไม่ถึงเดือนนี้</button>':`<button class="btn btn-green" data-pay-rec="${esc(r.id)}">จ่ายแล้ว + บันทึกในรายจ่าย</button>`}</div></article>`}).join('');
+      list.innerHTML=state.recurringExpenses.map(r=>{const key=monthDueKey(month,r.id),expenseId=state.recurringPayments[key],paid=!!expenseId,futureMonth=month>currentMonthKey(),overdue=!paid&&month===currentMonthKey()&&todayKey()>dueDate(month,r.dueDay);return `<article class="recurring-item"><div class="recurring-top"><div><div class="recurring-name">${esc(r.name)} ${paid?'<span class="pill status-paid">จ่ายแล้ว</span>':overdue?'<span class="pill" style="color:var(--red);background:#fff0f0">เกินกำหนด</span>':'<span class="pill">ยังไม่จ่าย</span>'}</div><div class="recurring-meta">${money(r.amount)} · ครบกำหนดวันที่ ${r.dueDay} · ${esc(EXPENSE_CATEGORIES[r.category]||'อื่น ๆ')}</div></div><strong>${paid?'✓':'○'}</strong></div><details><summary>แก้ไขรายการประจำ</summary><div class="recurring-edit"><div><label>ชื่อรายการ</label><input type="text" id="recName-${esc(r.id)}" value="${esc(r.name)}" maxlength="60"></div><div><label>จำนวนเงิน</label><input type="number" id="recAmount-${esc(r.id)}" value="${r.amount}" min="0.01" step="0.01"></div><div><label>วันที่ครบกำหนด</label><input type="number" id="recDay-${esc(r.id)}" value="${r.dueDay}" min="1" max="31"></div><div><label>หมวด</label><select id="recCat-${esc(r.id)}">${Object.entries(EXPENSE_CATEGORIES).filter(([k])=>k!=='trip').map(([k,v])=>`<option value="${k}" ${r.category===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div><div class="recurring-actions"><button class="btn btn-light" data-save-rec="${esc(r.id)}">บันทึกแก้ไข</button><button class="btn btn-danger" data-delete-rec="${esc(r.id)}">ลบรายการ</button></div></details><div class="recurring-actions">${paid?`<button class="btn btn-ghost" data-undo-rec="${esc(r.id)}">ยกเลิกบันทึกการจ่าย</button>`:futureMonth?'<button class="btn btn-light" disabled>ยังไม่ถึงเดือนนี้</button>':`<button class="btn btn-green" data-pay-rec="${esc(r.id)}">จ่ายแล้ว + บันทึกในรายจ่าย</button>`}</div></article>`}).join('');
       list.querySelectorAll('[data-save-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.saveRec);if(!r)return;const name=document.getElementById('recName-'+r.id).value.trim(),amount=Number(document.getElementById('recAmount-'+r.id).value),day=Number(document.getElementById('recDay-'+r.id).value),category=document.getElementById('recCat-'+r.id).value;if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(day)||day<1||day>31)return toast('ตรวจสอบชื่อ จำนวนเงิน และวันที่ครบกำหนด');r.name=name;r.amount=amount;r.dueDay=day;r.category=category;saveState();render();toast('แก้ไขรายการประจำแล้ว')}));
       list.querySelectorAll('[data-delete-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.deleteRec);if(!r)return;if(!confirm(`ลบรายการประจำ “${r.name}” หรือไม่? รายจ่ายเก่าที่บันทึกไปแล้วจะยังคงอยู่`))return;state.recurringExpenses=state.recurringExpenses.filter(x=>x.id!==r.id);saveState();render();toast('ลบรายการประจำแล้ว')}));
-      list.querySelectorAll('[data-pay-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.payRec);if(!r)return;const key=monthDueKey(month,r.id);if(state.recurringPayments[key])return toast('รายการนี้บันทึกว่าจ่ายแล้วในเดือนนี้');let date=todayKey();if(month!==currentMonthKey()){const [yy,mm]=month.split('-').map(Number),last=new Date(yy,mm,0).getDate();date=`${month}-${String(Math.min(r.dueDay,last)).padStart(2,'0')}`}const expense={id:'expense_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date,category:r.category,note:r.name,amount:r.amount,recurringId:r.id};state.expenses.push(expense);state.recurringPayments[key]=expense.id;state.expenseMonth=month;state.expenseBudgets[month]??=state.livingExpense;if(state.monthlyReviews[month])state.monthlyReviews[month].dirty=true;saveState();render();toast(`บันทึกจ่าย ${r.name} แล้ว`)}));
+      list.querySelectorAll('[data-pay-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.payRec);if(!r)return;const key=monthDueKey(month,r.id);if(state.recurringPayments[key])return toast('รายการนี้บันทึกว่าจ่ายแล้วในเดือนนี้');const date=month===currentMonthKey()?todayKey():dueDate(month,r.dueDay);const expense={id:'expense_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date,category:r.category,note:r.name,amount:r.amount,recurringId:r.id};state.expenses.push(expense);state.recurringPayments[key]=expense.id;state.expenseMonth=month;state.expenseBudgets[month]??=state.livingExpense;if(state.monthlyReviews[month])state.monthlyReviews[month].dirty=true;saveState();render();toast(`บันทึกจ่าย ${r.name} แล้ว`)}));
       list.querySelectorAll('[data-undo-rec]').forEach(btn=>btn.addEventListener('click',()=>{const r=state.recurringExpenses.find(x=>x.id===btn.dataset.undoRec);if(!r)return;const key=monthDueKey(month,r.id),expenseId=state.recurringPayments[key];if(!expenseId)return;if(!confirm('ยกเลิกการบันทึกการจ่ายและนำรายการรายจ่ายนี้ออกใช่ไหม?'))return;state.expenses=state.expenses.filter(e=>e.id!==expenseId);delete state.recurringPayments[key];if(state.monthlyReviews[month])state.monthlyReviews[month].dirty=true;saveState();render();toast('ยกเลิกการบันทึกแล้ว')}));
     }
+    function closePast(){
+      const now=currentMonthKey();
+      [...new Set([...state.expenses.map(e=>cycleOf(e.date)),...Object.keys(state.expenseBudgets)])].filter(m=>m<now).forEach(m=>{
+        const old=state.monthlyReviews[m];if(old&&!old.dirty)return;
+        const totals=expenseTotals(m),sums={};totals.items.forEach(e=>sums[e.category]=(sums[e.category]||0)+e.amount);
+        state.monthlyReviews[m]={closedAt:new Date().toISOString(),budget:budgetForMonth(m),regular:totals.regular,all:totals.all,remaining:budgetForMonth(m)-totals.regular,categories:sums,dirty:false};
+      });
+    }
+    function rollover(){
+      const now=currentMonthKey();closePast();
+      if(state.expenseBudgets[now]==null)state.expenseBudgets[now]=state.livingExpense;
+      state.expenseMonth=now;
+    }
+    function cycleLabel(m){
+      const f=(k,d)=>{const [y,mm]=k.split('-').map(Number);return new Date(y,mm-1,d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})};
+      const p=addMonth(m,-1);return `รอบ ${f(p,payday(p))} – ${f(m,payday(m)-1)} · ปิดอัตโนมัติ (${f(m,payday(m))} เวลา 00:00 น.)`;
+    }
     function renderMonthlyReview(){
-      const month=state.expenseMonth||currentMonthKey(),totals=expenseTotals(month),budget=budgetForMonth(month),remainingBudget=budget-totals.regular,prev=expenseTotals(shiftMonth(month,-1)).regular,delta=totals.regular-prev,review=monthReview(month),canClose=canCloseMonth(month);
+      closePast();
+      const month=state.expenseMonth||currentMonthKey(),totals=expenseTotals(month),budget=budgetForMonth(month),remainingBudget=budget-totals.regular,prev=expenseTotals(shiftMonth(month,-1)).regular,delta=totals.regular-prev,review=monthReview(month);
       document.getElementById('reviewRegular').textContent=`${money(totals.regular)} / ${money(budget)}`;
       const rem=document.getElementById('reviewRemaining');rem.textContent=remainingBudget<0?`เกิน ${money(Math.abs(remainingBudget))}`:money(remainingBudget);rem.parentElement.classList.toggle('bad',remainingBudget<0);rem.parentElement.classList.toggle('good',remainingBudget>=0);
       document.getElementById('reviewAll').textContent=money(totals.all);
       const compare=document.getElementById('reviewCompare');compare.textContent=delta===0?'เท่าเดือนก่อน':`${delta>0?'+':'−'}${money(Math.abs(delta))}`;compare.parentElement.classList.toggle('bad',delta>0);compare.parentElement.classList.toggle('good',delta<0);
-      const status=document.getElementById('reviewStatus');status.textContent=review?(review.dirty?'ปิดแล้ว · มีรายการเปลี่ยนแปลง':'ปิดบัญชีแล้ว'):'ยังไม่ปิดบัญชี';status.style.color=review?(review.dirty?'var(--amber)':'var(--green)'):'var(--muted)';
-      document.getElementById('reviewStatusLabel').textContent=monthText(month);
+      const status=document.getElementById('reviewStatus');status.textContent=review?(review.dirty?'ปิดแล้ว · มีรายการเปลี่ยนแปลง':'ปิดบัญชีแล้ว'):'รอปิดอัตโนมัติ';status.style.color=review?(review.dirty?'var(--amber)':'var(--green)'):'var(--muted)';
+      document.getElementById('reviewStatusLabel').textContent=`${monthText(month)} (ตัดรอบ ${new Date(Number(month.slice(0,4)),Number(month.slice(5))-1,payday(month)).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})})`;
       const hint=document.getElementById('reviewHint');hint.textContent=`${remainingBudget>=0?'เหลืองบ '+money(remainingBudget):'เกินงบ '+money(Math.abs(remainingBudget))} · เทียบรายจ่ายทั่วไปเดือนก่อน ${delta>0?'เพิ่มขึ้น '+money(delta):delta<0?'ลดลง '+money(-delta):'เท่าเดิม'} · ทริปถูกรวมในยอดทั้งหมดแต่ไม่หักจากงบทั่วไป`;
-      const closeBtn=document.getElementById('closeMonthBtn'),reopenBtn=document.getElementById('reopenMonthBtn');closeBtn.hidden=!!review&&!review.dirty;closeBtn.disabled=!canClose;closeBtn.textContent=review&&review.dirty?'อัปเดตสรุปปิดเดือน':`ปิดบัญชี ${monthText(month)}`;reopenBtn.hidden=!review;closeBtn.title=canClose?'บันทึกสรุปเดือน':'ปิดบัญชีได้เมื่อถึงวันสุดท้ายของเดือน หรือเลือกเดือนที่ผ่านมา';
+      let cy=document.getElementById('cycleHint');if(!cy){cy=document.createElement('p');cy.id='cycleHint';cy.className='hint';document.getElementById('monthlyReviewCard').prepend(cy)}cy.textContent=cycleLabel(month);
     }
+    let showAllDebt=false;
     function renderDebt(){
       const d=state.debt,paidPrincipal=d.openingBalance-d.currentBalance,totalPrincipal=d.payments.reduce((s,p)=>s+p.principal,0),totalInterest=d.payments.reduce((s,p)=>s+p.interest,0),totalPaid=d.payments.reduce((s,p)=>s+p.amount,0),pct=d.openingBalance>0?Math.max(0,Math.min(100,paidPrincipal/d.openingBalance*100)):0,forecast=debtForecast();
       document.getElementById('debtBalanceDisplay').textContent=money2(d.currentBalance);document.getElementById('debtProgressBar').style.width=pct+'%';document.getElementById('debtPaidDown').textContent=`ลดเงินต้นแล้ว ${money2(Math.max(0,paidPrincipal))}`;document.getElementById('debtPaidPercent').textContent=`${pct.toFixed(1)}%`;
       document.getElementById('debtPrincipalTotal').textContent=money2(totalPrincipal);document.getElementById('debtInterestTotal').textContent=money2(totalInterest);document.getElementById('debtPaidTotal').textContent=money2(totalPaid);document.getElementById('debtEta').textContent=!d.currentBalance?'—':forecast.months===null?'คำนวณไม่ได้':`ประมาณ ${forecast.months} งวด`;
       setInput('debtOriginalInput',d.openingBalance);setInput('debtBalanceInput',d.currentBalance);setInput('debtPaymentPlanInput',d.paymentAmount);setInput('debtRecordAmount',d.paymentAmount);
       const sorted=[...d.payments].sort((a,b)=>(a.date||a.period).localeCompare(b.date||b.period));let balance=d.openingBalance;const rows=[];for(const item of sorted){balance=Math.max(0,balance-item.principal);const periodLabel=monthText(item.period);rows.push(`<tr><td>${esc(periodLabel)}${item.date?'<br><span class="small-muted">'+item.date.split('-').reverse().join('/')+'</span>':''}</td><td>${money2(item.amount)}</td><td>${money2(item.principal)}</td><td>${money2(item.interest)}</td><td>${money2(balance)}</td></tr>`)}
-      document.getElementById('debtPaymentHistory').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5">ยังไม่มีประวัติ</td></tr>';document.getElementById('debtTablePaid').textContent=money2(totalPaid);document.getElementById('debtTablePrincipal').textContent=money2(totalPrincipal);document.getElementById('debtTableInterest').textContent=money2(totalInterest);
+      document.getElementById('debtPaymentHistory').innerHTML=rows.length?(showAllDebt?rows:rows.slice(-3)).join(''):'<tr><td colspan="5">ยังไม่มีประวัติ</td></tr>';let more=document.getElementById('debtMore');if(!more){more=document.createElement('button');more.type='button';more.id='debtMore';more.className='btn btn-light done-action';more.addEventListener('click',()=>{showAllDebt=!showAllDebt;renderDebt()});const t=document.getElementById('debtPaymentHistory').closest('table');(t.parentElement.tagName==='DIV'&&!t.parentElement.classList.contains('debt-card')?t.parentElement:t).after(more)}
+      more.hidden=rows.length<=3;more.textContent=showAllDebt?'ซ่อนงวดเก่า':`ดูงวดก่อนหน้า (${rows.length-3} งวด)`;document.getElementById('debtTablePaid').textContent=money2(totalPaid);document.getElementById('debtTablePrincipal').textContent=money2(totalPrincipal);document.getElementById('debtTableInterest').textContent=money2(totalInterest);
       const rate=forecast.rate*100;document.getElementById('debtForecastNote').textContent=`จาก ${d.payments.length} งวดจริงที่บันทึกไว้ ระบบอนุมานค่าเฉลี่ยดอกเบี้ยประมาณ ${rate.toFixed(3)}% ต่องวด และคาดการณ์โดยใช้ค่างวด ${money(d.paymentAmount)} เป็นสมมติฐาน จึงคาดว่าเหลือประมาณ ${forecast.months??'ไม่สามารถคำนวณ'} งวด ดอกเบี้ยจริงเปลี่ยนตามจำนวนวัน ยอดคงเหลือ วันตัดรอบ และวันที่ชำระ โปรดใช้ยอดในแอปธนาคารเป็นหลัก`;
     }
     function renderReminders(){
       setInput('dailyReminderTime',state.reminders.dailyTime);setInput('monthlyReminderTime',state.reminders.monthlyTime);
       const banner=document.getElementById('reminderBanner'),now=new Date(),today=todayKey(),time=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,hasToday=state.expenses.some(e=>e.date===today),parts=[];
       if(time>=state.reminders.dailyTime&&!hasToday)parts.push(`<strong>ถึงเวลาบันทึกรายจ่ายวันนี้แล้ว</strong>ยังไม่มีรายการของวันนี้ บันทึกก่อนนอนเพื่อให้สรุปสิ้นเดือนแม่นขึ้น`);
-      if(now.getDate()===1){const prev=shiftMonth(currentMonthKey(),-1);if(!state.monthlyReviews[prev]||state.monthlyReviews[prev].dirty)parts.push(`<strong>ได้เวลาสรุปบัญชีเดือนที่แล้ว</strong>เลือก ${esc(monthText(prev))} ในตัวเลือกเดือน แล้วตรวจสอบและปิดบัญชี`)}
       banner.innerHTML=parts.join('<br><br>');banner.classList.toggle('show',parts.length>0);
     }
     function downloadCalendarReminders(){
@@ -476,8 +501,8 @@
     document.getElementById('addExpenseBtn').addEventListener('click',()=>{
       const date=document.getElementById('expenseDate').value||todayKey();const category=document.getElementById('expenseCategory').value;const amount=Number(document.getElementById('expenseAmount').value);const note=document.getElementById('expenseNote').value.trim();
       if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('กรุณาเลือกวันที่ให้ถูกต้อง');if(!Object.prototype.hasOwnProperty.call(EXPENSE_CATEGORIES,category))return toast('กรุณาเลือกหมวดรายจ่าย');if(!Number.isFinite(amount)||amount<=0)return toast('กรุณากรอกจำนวนเงินมากกว่า 0');
-      state.expenses.push({id:'expense_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date,category,note,amount});if(state.monthlyReviews[date.slice(0,7)])state.monthlyReviews[date.slice(0,7)].dirty=true;if(state.expenseBudgets[date.slice(0,7)]==null)state.expenseBudgets[date.slice(0,7)]=state.livingExpense;
-      state.expenseMonth=date.slice(0,7);document.getElementById('expenseAmount').value='';document.getElementById('expenseNote').value='';setInput('expenseDate',todayKey());saveState();render();toast('บันทึกรายจ่ายแล้ว ยอดรวมอัปเดตเรียบร้อย');
+      state.expenses.push({id:'expense_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date,category,note,amount});if(state.monthlyReviews[cycleOf(date)])state.monthlyReviews[cycleOf(date)].dirty=true;if(state.expenseBudgets[cycleOf(date)]==null)state.expenseBudgets[cycleOf(date)]=state.livingExpense;
+      state.expenseMonth=cycleOf(date);document.getElementById('expenseAmount').value='';document.getElementById('expenseNote').value='';setInput('expenseDate',todayKey());saveState();render();toast('บันทึกรายจ่ายแล้ว ยอดรวมอัปเดตเรียบร้อย');
     });
     document.getElementById('expenseMonth').addEventListener('change',e=>{
       const month=e.target.value;if(!/^\d{4}-\d{2}$/.test(month)){e.target.value=state.expenseMonth;return toast('กรุณาเลือกเดือนให้ถูกต้อง')}
@@ -499,12 +524,6 @@
       if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(dueDay)||dueDay<1||dueDay>31)return toast('กรุณากรอกชื่อ จำนวนเงิน และวันที่ครบกำหนดให้ถูกต้อง');
       state.recurringExpenses.push({id:'rec_'+Date.now(),name,amount,dueDay,category});saveState();setInput('recurringName','');setInput('recurringAmount','');render();toast('เพิ่มรายการประจำแล้ว');
     });
-    document.getElementById('closeMonthBtn').addEventListener('click',()=>{
-      const month=state.expenseMonth,totals=expenseTotals(month);if(!canCloseMonth(month))return toast('ปิดบัญชีได้เมื่อถึงวันสุดท้ายของเดือน หรือเลือกเดือนที่ผ่านมา');
-      if(!confirm(`ปิดบัญชี ${monthText(month)} ใช่ไหม?\nรายจ่ายทั่วไป ${money(totals.regular)} จากงบ ${money(budgetForMonth(month))}\nรวมทุกหมวด ${money(totals.all)}\nหลังปิดแล้ว หากเพิ่ม/ลบรายจ่าย ระบบจะให้ปิดสรุปใหม่`))return;
-      const sums={};totals.items.forEach(e=>sums[e.category]=(sums[e.category]||0)+e.amount);state.monthlyReviews[month]={closedAt:new Date().toISOString(),budget:budgetForMonth(month),regular:totals.regular,all:totals.all,remaining:budgetForMonth(month)-totals.regular,categories:sums,dirty:false};saveState();render();toast('บันทึกสรุปปิดบัญชีแล้ว');
-    });
-    document.getElementById('reopenMonthBtn').addEventListener('click',()=>{const month=state.expenseMonth;if(!state.monthlyReviews[month])return;if(!confirm(`เปิดบัญชี ${monthText(month)} อีกครั้งหรือไม่?`))return;delete state.monthlyReviews[month];saveState();render();toast('เปิดบัญชีอีกครั้งแล้ว')});
     document.getElementById('updateDebtBtn').addEventListener('click',()=>{
       const opening=Number(document.getElementById('debtOriginalInput').value),balance=Number(document.getElementById('debtBalanceInput').value),payment=Number(document.getElementById('debtPaymentPlanInput').value);
       if(!Number.isFinite(opening)||opening<0||!Number.isFinite(balance)||balance<0||balance>opening||!Number.isFinite(payment)||payment<0)return toast('ตรวจสอบยอดหนี้เริ่มต้น ยอดคงเหลือ และค่างวด');
@@ -532,6 +551,9 @@
     document.getElementById('resetBtn').addEventListener('click',()=>{if(!confirm('ต้องการรีเซ็ตทุกกองและแผนรายเดือนกลับเป็นค่าเริ่มต้นหรือไม่? แนะนำให้สำรองข้อมูลก่อน'))return;state=clone(defaults);saveState();render();toast('รีเซ็ตแผนเรียบร้อย')});
     if(state.expenseBudgets[currentMonthKey()]==null)state.expenseBudgets[currentMonthKey()]=state.livingExpense;
     setInput('expenseDate',todayKey());setInput('debtRecordDate',todayKey());
+    rollover();let openCycle=currentMonthKey();
+    const checkCycle=()=>{if(currentMonthKey()!==openCycle){openCycle=currentMonthKey();rollover();saveState();render()}};
+    document.addEventListener('visibilitychange',checkCycle);setInterval(checkCycle,15000);
     saveState();render();
     window.addEventListener('pageshow',()=>setInput('expenseDate',todayKey()));
     if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));  setupCollapse();
