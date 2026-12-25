@@ -388,6 +388,12 @@
       const box=document.getElementById('historyList');if(!state.history.length){box.innerHTML='<div class="empty">ยังไม่มีประวัติการเติมเงิน เมื่อเริ่มเติมเงิน รายการจะปรากฏที่นี่</div>';return}
       box.innerHTML=state.history.slice(0,8).map(item=>{const date=new Date(item.date);const dateText=Number.isNaN(date.getTime())?'':date.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});return `<div class="activity-row"><div><strong>${esc(item.note||'เติมเงิน')}</strong><span class="small-muted">${dateText}</span></div><strong>${item.amount?money(item.amount):'—'}</strong></div>`}).join('');
     }
+    let showAllExpenses=false;
+    function renderExpenseMore(total){
+      let b=document.getElementById('expenseMore');
+      if(!b){b=document.createElement('button');b.type='button';b.id='expenseMore';b.className='btn btn-light done-action';b.addEventListener('click',()=>{showAllExpenses=!showAllExpenses;renderExpenses()});document.getElementById('expenseList').after(b)}
+      b.hidden=total<=5;b.textContent=showAllExpenses?'ซ่อนรายการเก่า':`ดูรายการทั้งหมด (อีก ${total-5} รายการ)`;
+    }
     function renderExpenses(){
       const month=state.expenseMonth||currentMonthKey();const totals=expenseTotals(month);const budget=budgetForMonth(month);const remainingBudget=budget-totals.regular;const transferred=validNum(state.expenseTransfers[month],0,0);const availableToTransfer=Math.max(0,remainingBudget-transferred);
       setInput('expenseMonth',month);setInput('expenseBudgetInput',budget);if(!document.getElementById('expenseDate').value)setInput('expenseDate',todayKey());
@@ -402,9 +408,9 @@
       const breakdown=document.getElementById('expenseBreakdown');
       if(!totals.items.length)breakdown.innerHTML='<div class="empty">ยังไม่มีรายการในเดือนนี้</div>';
       else{const sums={};totals.items.forEach(e=>{sums[e.category]=(sums[e.category]||0)+e.amount});breakdown.innerHTML=Object.entries(sums).sort((a,b)=>b[1]-a[1]).map(([key,value])=>`<div class="category-row"><span>${esc(EXPENSE_CATEGORIES[key]||'อื่น ๆ')}${key==='trip'?' · แยกงบ':''}</span><strong>${money(value)}</strong></div>`).join('')}
-      const list=document.getElementById('expenseList');const sorted=[...totals.items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));document.getElementById('expenseListCount').textContent=`${sorted.length} รายการ`;
+      const list=document.getElementById('expenseList');const sorted=[...totals.items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));document.getElementById('expenseListCount').textContent=`${sorted.length} รายการ`;renderExpenseMore(sorted.length);
       if(!sorted.length)list.innerHTML='<div class="empty">ยังไม่มีรายการในเดือนนี้ เริ่มบันทึกค่าใช้จ่ายวันนี้ได้เลย</div>';
-      else list.innerHTML=sorted.map(e=>`<div class="expense-row"><div class="expense-row-main"><div class="expense-row-title">${esc(e.note||EXPENSE_CATEGORIES[e.category]||'รายจ่าย')}</div><div class="expense-row-sub">${e.date.split('-').reverse().join('/')} · ${esc(EXPENSE_CATEGORIES[e.category]||'อื่น ๆ')}${e.category==='trip'?' · แยกจากงบทั่วไป':''}</div></div><strong class="expense-row-amount">${money(e.amount)}</strong><button class="expense-delete" type="button" data-delete-expense="${esc(e.id)}">ลบ</button></div>`).join('');
+      else list.innerHTML=(showAllExpenses?sorted:sorted.slice(0,5)).map(e=>`<div class="expense-row"><div class="expense-row-main"><div class="expense-row-title">${esc(e.note||EXPENSE_CATEGORIES[e.category]||'รายจ่าย')}</div><div class="expense-row-sub">${e.date.split('-').reverse().join('/')} · ${esc(EXPENSE_CATEGORIES[e.category]||'อื่น ๆ')}${e.category==='trip'?' · แยกจากงบทั่วไป':''}</div></div><strong class="expense-row-amount">${money(e.amount)}</strong><button class="expense-delete" type="button" data-delete-expense="${esc(e.id)}">ลบ</button></div>`).join('');
       list.querySelectorAll('[data-delete-expense]').forEach(btn=>btn.addEventListener('click',()=>{const e=state.expenses.find(x=>x.id===btn.dataset.deleteExpense);if(!e)return;if(!confirm(`ลบรายจ่าย ${e.note||EXPENSE_CATEGORIES[e.category]} จำนวน ${money(e.amount)} ใช่ไหม?`))return;state.expenses=state.expenses.filter(x=>x.id!==e.id);const m=cycleOf(e.date);if(state.monthlyReviews[m])state.monthlyReviews[m].dirty=true;Object.keys(state.recurringPayments).forEach(k=>{if(state.recurringPayments[k]===e.id)delete state.recurringPayments[k]});saveState();render();toast('ลบรายการรายจ่ายแล้ว')}));
     }
     function renderRecurring(){
